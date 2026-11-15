@@ -1,5 +1,12 @@
 #include "BaseWindow.h"
 
+/**
+* @file
+* @brief 창 만들기 추상 클래스를 구현한 소스 파일.
+* @details 창 만들기 추상 클래스를 구현한 소스 파일.
+* @author challenjoy01
+*/
+
 
 LRESULT CALLBACK BaseWindow::StaticWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -37,8 +44,11 @@ LRESULT CALLBACK BaseWindow::StaticWndProc(HWND hWnd, UINT message, WPARAM wPara
     }
     else
     {
-        // 디버그용 메시지박스 실행
-        MessageBox(nullptr, L"포인터 없음", L"포인터 없음", MB_OK);
+        if (message != WM_GETMINMAXINFO) // 이 메시지가 먼저 뜰 수도 있음
+        {
+            // 디버그용 메시지박스 실행
+            MessageBox(nullptr, L"포인터 없음", L"포인터 없음", MB_OK);
+        }
     }
 
     /// 정의하지 않은 메시지 처리
@@ -46,7 +56,7 @@ LRESULT CALLBACK BaseWindow::StaticWndProc(HWND hWnd, UINT message, WPARAM wPara
 }
 
 
-ATOM BaseWindow::RegisterWindowClass(HINSTANCE hInstance)
+ATOM BaseWindow::RegisterWindowClass()
 {
     WNDCLASSEXW wcex = { 0 }; //등록하지 않은 값이 있으므로 미리 전체를 0으로 초기화
 
@@ -56,7 +66,7 @@ ATOM BaseWindow::RegisterWindowClass(HINSTANCE hInstance)
     wcex.lpfnWndProc = StaticWndProc; // 이 창에서 메시지가 발생하면 처리할 함수 지정 
     wcex.cbClsExtra = 0; // 클래스 여유 메모리. 보통은 0
     wcex.cbWndExtra = 0; // 윈도우 여유 메모리. 보통은 0 
-    wcex.hInstance = hInstance; // 인스턴스 핸들 
+    wcex.hInstance = hInst; // 인스턴스 핸들 
 
     wcex.hCursor = LoadCursor(nullptr, IDC_ARROW); // 마우스 커서 스타일 
     wcex.hbrBackground = window_background_color; // 창 배경색 
@@ -82,17 +92,17 @@ BaseWindow::~BaseWindow()
 }
 
 
-void BaseWindow::createNewWindow(HWND hWnd, HINSTANCE hInst)
+void BaseWindow::createNewWindow(HWND hWnd)
 {
     my_hWnd = CreateWindowExW(
-        0,
+        window_style_ex,
         window_name,                   // RegisterClass에서 등록한 클래스 이름
         nullptr, // 창 상단 타이틀 바에 표시될 텍스트. 
-        WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, // 윈도우 스타일 (순서대로 -> 자식 창 지정 | 화면에 즉시 표시 | 자식 창의 영역은 제외하고 그리기 | 겹쳐진 형제 창의 영역에 그리지 못하도록 제한) 
+        window_style, 
         window_rect.left, window_rect.top, // 창이 나타날 처음 화면 위치 (X, Y) - OS가 알아서 지정 
         window_rect.right - window_rect.left, window_rect.bottom - window_rect.top, // 창의 처음 가로, 세로 크기 (Width, Height) - OS가 알아서 지정 
         hWnd, // 부모 윈도우 핸들  
-        (HMENU)NULL, // 메뉴 핸들 
+        window_id, // 자식 창의 ID
         hInst, // 이 창을 만드는 프로그램의 인스턴스 핸들 
         this // 추가 파라미터 - 이 객체의 주소
     );
@@ -102,4 +112,15 @@ void BaseWindow::createNewWindow(HWND hWnd, HINSTANCE hInst)
 HWND BaseWindow::getWindowHandle()
 {
     return my_hWnd;
+}
+
+
+void BaseWindow::setup(HINSTANCE hInst)
+{
+    this->hInst = hInst;
+}
+
+void BaseWindow::update()
+{
+
 }

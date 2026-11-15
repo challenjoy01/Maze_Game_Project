@@ -11,7 +11,7 @@
 
 /**
 * @brief 창 만들기를 담당하는 추상 클래스.
-* @details 창 만들기를 담당하는 추상 클래스. 이런 방식으로 만드는 창은 반드시 CreateWindowEx로 만들고, 마지막 
+* @details 창 만들기를 담당하는 추상 클래스. 이런 방식으로 만드는 창은 반드시 CreateWindowEx로 만들고, 마지막 인수로 객체의 this 포인터를 넘겨야 한다.
 * @author challenjoy01
 */
 class BaseWindow
@@ -19,9 +19,14 @@ class BaseWindow
 private:
 protected:
 	HWND my_hWnd = nullptr; ///< 이 창의 핸들
+	HINSTANCE hInst = nullptr; ///< 인스턴스 핸들
+
+	//------------------------------------------창 정보 멤버 변수------------------------------------------//
 	HBRUSH window_background_color = nullptr; ///< 이 창의 배경 색. 생성자에서 초기화해야 한다
 	LPCWSTR window_name = nullptr; ///< 이 창의 고유한 이름.
-
+	DWORD window_style_ex = 0; ///< 창 생성 함수가 CreateWindow가 아니라 CreateWindowEx일 때 사용하는 확장 스타일
+	DWORD window_style = WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS; ///< CreateWindow에 등록할 창 스타일 (순서대로 - 자식 창 지정 | 화면에 즉시 표시 | 자식 창의 영역은 제외하고 그리기 | 겹쳐진 형제 창의 영역에 그리지 못하도록 제한)
+	HMENU window_id = nullptr; ///< 이 창의 ID.
 	RECT window_rect = { 0 }; ///< 창의 영역을 저장할 RECT 구조체
 
 	/**
@@ -62,18 +67,16 @@ public:
 	/**
 	* @brief 창 형태 정의 및 창 등록 함수
 	* @details 창 형태 정의 및 창 등록 함수
-	* @param[in] hInstance 인스턴스 핸들
 	* @author challenjoy01
 	*/
-	ATOM RegisterWindowClass(HINSTANCE hInstance);
+	ATOM RegisterWindowClass();
 	/**
 	* @brief 상위 창이 있는 창 생성 함수
 	* @details 상위 창이 있는 창 생성 함수
 	* @param[in] hWnd 부모 창의 윈도우 핸들
-	* @param[in] hInst 인스턴스 핸들
 	* @author challenjoy01
 	*/
-	virtual void createNewWindow(HWND hWnd, HINSTANCE hInst);
+	virtual void createNewWindow(HWND hWnd);
 	/**
 	* @brief 이 객체의 창 핸들을 반환하는 함수
 	* @details 이 객체의 창 핸들을 반환하는 함수
@@ -81,6 +84,15 @@ public:
 	* @author challenjoy01
 	*/
 	HWND getWindowHandle();
+	/**
+	* @brief 객체 선언 시점에 초기화하지 못하는 멤버 변수들을 초기화하는 함수
+	* @details 객체 선언 시점에 초기화하지 못하는 멤버 변수들을 초기화하는 함수.
+	* 초기화하는 멤버 변수
+	* 1. HINSTANCE hInst
+	* @param[in] hInst 인스턴스 핸들
+	* @author challenjoy01
+	*/
+	void setup(HINSTANCE hInst);
 
 	/**
 	* @brief 이 객체의 각종 상태를 업데이트 할 때 사용하는 함수

@@ -125,9 +125,10 @@
   <ItemGroup>
     <ClInclude Include="BaseWindow.h" />
     <ClInclude Include="framework.h" />
-    <ClInclude Include="GameWindow.h" />
+    <ClInclude Include="GameWindows.h" />
     <ClInclude Include="MainWindow.h" />
     <ClInclude Include="MapWindow.h" />
+    <ClInclude Include="MazeGame.h" />
     <ClInclude Include="Maze_Game_Project.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="StatusWindow.h" />
@@ -135,9 +136,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BaseWindow.cpp" />
-    <ClCompile Include="GameWindow.cpp" />
+    <ClCompile Include="GameWindows.cpp" />
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="MapWindow.cpp" />
+    <ClCompile Include="MazeGame.cpp" />
     <ClCompile Include="Maze_Game_Project.cpp" />
     <ClCompile Include="StatusWindow.cpp" />
   </ItemGroup>
