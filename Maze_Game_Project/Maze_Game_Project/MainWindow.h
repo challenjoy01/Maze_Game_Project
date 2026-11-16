@@ -13,6 +13,11 @@
 * @author challenjoy01
 */
 
+/**
+* @brief 메인 창 만들기를 담당하는 클래스.
+* @details 메인 창 만들기를 담당하는 클래스.
+* @author challenjoy01
+*/
 class MainWindow : public BaseWindow
 {
 private:

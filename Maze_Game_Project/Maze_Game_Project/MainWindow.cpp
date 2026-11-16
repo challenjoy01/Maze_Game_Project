@@ -7,7 +7,7 @@
 * @author challenjoy01
 */
 
-// 정보 대화 상자의 메시지 처리기입니다.
+// 정보 대화 상자의 메시지 처리기.
 INT_PTR CALLBACK About(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     UNREFERENCED_PARAMETER(lParam);
