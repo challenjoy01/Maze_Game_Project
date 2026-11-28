@@ -1,0 +1,56 @@
+#pragma once
+
+#define UP 0
+#define RIGHT 1 
+#define DOWN 2
+#define LEFT 3
+
+/**
+* @file
+* @brief 보고 있는 방향과 실제 방향에 대한 처리 담당 클래스를 구현한 헤더 파일.
+* @details 보고 있는 방향과 실제 방향에 대한 처리 담당 클래스를 구현한 헤더 파일.
+* @author challenjoy01
+*/
+
+/**
+* @brief 보고 있는 방향과 실제 방향에 대한 처리 담당 클래스.
+* @details 보고 있는 방향과 실제 방향에 대한 처리 담당 클래스.
+* @note 직관적으로 볼 수 있도록 switch문을 썼지만 더 단순한 함수를 원한다면 연산을 통해 함수를 구성할 수도 있습니다.
+* 예 : getBackByLooking를 return (looking_direction + 2) % 4;로 처리할 수도 있습니다.
+* @author challenjoy01
+*/
+class Direction
+{
+private:
+protected:
+public:
+	/**
+	* @brief 보고 있는 방향기준 앞쪽이 화면 기준 어느 방향인지 반환하는 함수.
+	* @param[in] looking_direction 현재 보고 있는 방향
+	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
+	* @author challenjoy01
+	*/
+	int getFrontByLooking(int looking_direction);
+	/**
+	* @brief 보고 있는 방향 기준 오른쪽이 화면 기준 어느 방향인지 반환하는 함수.
+	* @param[in] looking_direction 현재 보고 있는 방향
+	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
+	* @author challenjoy01
+	*/
+	int getRightByLooking(int looking_direction);
+	/**
+	* @brief 보고 있는 방향 기준 뒤쪽이 화면 기준 어느 방향인지 반환하는 함수.
+	* @param[in] looking_direction 현재 보고 있는 방향
+	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
+	* @author challenjoy01
+	*/
+	int getBackByLooking(int looking_direction);
+	/**
+	* @brief 보고 있는 방향 기준 왼쪽이 화면 기준 어느 방향인지 반환하는 함수.
+	* @param[in] looking_direction 현재 보고 있는 방향
+	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
+	* @author challenjoy01
+	*/
+	int getLeftByLooking(int looking_direction);
+};
+
