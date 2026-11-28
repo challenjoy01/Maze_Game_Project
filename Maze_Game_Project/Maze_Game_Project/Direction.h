@@ -30,27 +30,27 @@ public:
 	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
 	* @author challenjoy01
 	*/
-	int getFrontByLooking(int looking_direction);
+	static int getFrontByLooking(int looking_direction);
 	/**
 	* @brief 보고 있는 방향 기준 오른쪽이 화면 기준 어느 방향인지 반환하는 함수.
 	* @param[in] looking_direction 현재 보고 있는 방향
 	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
 	* @author challenjoy01
 	*/
-	int getRightByLooking(int looking_direction);
+	static int getRightByLooking(int looking_direction);
 	/**
 	* @brief 보고 있는 방향 기준 뒤쪽이 화면 기준 어느 방향인지 반환하는 함수.
 	* @param[in] looking_direction 현재 보고 있는 방향
 	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
 	* @author challenjoy01
 	*/
-	int getBackByLooking(int looking_direction);
+	static int getBackByLooking(int looking_direction);
 	/**
 	* @brief 보고 있는 방향 기준 왼쪽이 화면 기준 어느 방향인지 반환하는 함수.
 	* @param[in] looking_direction 현재 보고 있는 방향
 	* @return 현재 보고 있는 방향에 대응하는 화면상 방향
 	* @author challenjoy01
 	*/
-	int getLeftByLooking(int looking_direction);
+	static int getLeftByLooking(int looking_direction);
 };
 
