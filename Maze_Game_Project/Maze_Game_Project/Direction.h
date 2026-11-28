@@ -1,8 +1,10 @@
 #pragma once
 
 #define UP 0
+#define FRONT 0
 #define RIGHT 1 
 #define DOWN 2
+#define BACK 2
 #define LEFT 3
 
 /**
@@ -24,6 +26,14 @@ class Direction
 private:
 protected:
 public:
+	/**
+	* @brief 보고 있는 방향기준 특정 방향이 화면 기준 어느 방향인지 반환하는 함수.
+	* @param[in] looking_direction 현재 보고 있는 방향
+	* @param[in] next_direction 다음 방향
+	* @return 현재 보고 있는 방향 기준 다음 방향에 대응하는 화면상 방향
+	* @author challenjoy01
+	*/
+	static int getDirectionByLooking(int looking_direction, int next_direction);
 	/**
 	* @brief 보고 있는 방향기준 앞쪽이 화면 기준 어느 방향인지 반환하는 함수.
 	* @param[in] looking_direction 현재 보고 있는 방향

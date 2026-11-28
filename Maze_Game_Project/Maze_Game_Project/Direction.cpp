@@ -118,3 +118,30 @@ int Direction::getLeftByLooking(int looking_direction)
 		}
 	}// switch
 }
+
+int Direction::getDirectionByLooking(int looking_direction, int next_direction)
+{
+	switch (next_direction)
+	{
+		case FRONT:
+		{
+			return getFrontByLooking(looking_direction);
+		}
+		case RIGHT:
+		{
+			return getRightByLooking(looking_direction);;
+		}
+		case BACK:
+		{
+			return getBackByLooking(looking_direction);
+		}
+		case LEFT:
+		{
+			return getLeftByLooking(looking_direction);
+		}
+		default:
+		{
+			return -1;
+		}
+	}
+}
