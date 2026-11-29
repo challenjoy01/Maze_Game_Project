@@ -11,6 +11,9 @@
 #include "framework.h"
 #include "Maze_Game_Project.h"
 #include "MazeGame.h"
+#include <unknwn.h>			// framework.h 내부 #define WIN32_LEAN_AND_MEAN로 인해 gdiplus에 필요한 몇몇 헤더들이 제외되어 직접 넣음 
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
 
 #define MAX_LOADSTRING 100
 
@@ -39,6 +42,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(lpCmdLine);
 
     // TODO: 여기에 코드를 입력합니다.
+
+    /// GdiPlus 시작
+    Gdiplus::GdiplusStartupInput gdi_plus_start_up_input;
+    ULONG_PTR gdiplusToken = 0;
+    if (Gdiplus::GdiplusStartup(&gdiplusToken, &gdi_plus_start_up_input, nullptr))
+    {
+        // gdiplus 시작 못했을 경우
+        return -1;
+    }
 
     // 전역 문자열을 초기화합니다.
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
@@ -69,7 +81,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
             DispatchMessage(&msg);
         }
     }
-
+    /// GdiPlus 종료. 이 코드 실행 전 GDI+ 객체는 모두 해제해야 합니다.
+    Gdiplus::GdiplusShutdown(gdiplusToken);
     return (int) msg.wParam;
 }
 
