@@ -2,6 +2,7 @@
 #include "BaseWindow.h"
 #include "MapWindow.h"
 #include "StatusWindow.h"
+#include "Map.h"
 
 #include "Resource.h"
 #define MAX_LOADSTRING 100
@@ -21,6 +22,8 @@
 class MainWindow : public BaseWindow
 {
 private:
+	Map map;
+	Block* maze_block;
 	//------------------------------------자식 창 객체-----------------------------------------//
 	MapWindow map_window; ///< 지도를 표시하는 창 객체
 	StatusWindow status_window; ///< 상태와 능력치 등 정보를 표시하는 하단 창 객체
