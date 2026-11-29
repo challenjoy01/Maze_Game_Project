@@ -125,7 +125,9 @@
   <ItemGroup>
     <ClInclude Include="BaseWindow.h" />
     <ClInclude Include="Block.h" />
+    <ClInclude Include="Direction.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="GameDefine.h" />
     <ClInclude Include="GameWindows.h" />
     <ClInclude Include="MainWindow.h" />
     <ClInclude Include="Map.h" />
@@ -139,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="BaseWindow.cpp" />
     <ClCompile Include="Block.cpp" />
+    <ClCompile Include="Direction.cpp" />
     <ClCompile Include="GameWindows.cpp" />
     <ClCompile Include="MainWindow.cpp" />
     <ClCompile Include="Map.cpp" />

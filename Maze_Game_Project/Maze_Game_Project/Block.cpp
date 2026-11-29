@@ -7,10 +7,31 @@
 * @author challenjoy01
 */
 
-Block::Block(int row, int col)
+void Block::setBlock(int col, int row)
 {
 	this->row = row;
 	this->col = col;
+
+	if (col == 0)
+	{
+		// x가 0일 경우 왼쪽 Type을 맵 밖으로 저장
+		neighbor_type.left = BLOCK_TYPE_END_OF_MAP;
+	}
+	if (row == 0)
+	{
+		// y가 0일 경우 위쪽 Type을 맵 밖으로 저장
+		neighbor_type.up = BLOCK_TYPE_END_OF_MAP;
+	}
+	if (col == MAZE_SIZE - 1)
+	{
+		// x가 MAZE_SIZE - 1일 경우 오른쪽 Type을 맵 밖으로 저장
+		neighbor_type.right = BLOCK_TYPE_END_OF_MAP;
+	}
+	if (row == MAZE_SIZE - 1)
+	{
+		// y가 MAZE_SIZE - 1일 경우 아래쪽 Type을 맵 밖으로 저장
+		neighbor_type.down = BLOCK_TYPE_END_OF_MAP;
+	}
 }
 
 
@@ -60,19 +81,19 @@ void Block::setNeighborType(int up, int down, int left, int right)
 	}
 
 	/// 상하좌우가 빈 칸인지 검사하고 빈 칸일 경우 count에 추가
-	if (up == BLOCK_TYPE_EMPTY)
+	if (this->neighbor_type.up == BLOCK_TYPE_EMPTY)
 	{
 		empty_count++;
 	}
-	if (down == BLOCK_TYPE_EMPTY)
+	if (this->neighbor_type.down == BLOCK_TYPE_EMPTY)
 	{
 		empty_count++;
 	}
-	if (left == BLOCK_TYPE_EMPTY)
+	if (this->neighbor_type.left == BLOCK_TYPE_EMPTY)
 	{
 		empty_count++;
 	}
-	if (right == BLOCK_TYPE_EMPTY)
+	if (this->neighbor_type.right == BLOCK_TYPE_EMPTY)
 	{
 		empty_count++;
 	}
@@ -84,4 +105,31 @@ void Block::setNeighborType(int up, int down, int left, int right)
 const NeighborBlockType& Block::getNeighborType()
 {
 	return this->neighbor_type;
+}
+
+int Block::getNeighborTypeByDirection(int direction)
+{
+	switch (direction)
+	{
+		case FRONT:
+		{
+			return getNeighborType().up;
+		}
+		case RIGHT:
+		{
+			return getNeighborType().right;
+		}
+		case BACK:
+		{
+			return getNeighborType().down;
+		}
+		case LEFT:
+		{
+			return getNeighborType().left;
+		}
+		default:
+		{
+			return -1;
+		}
+	}
 }

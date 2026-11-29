@@ -1,7 +1,10 @@
 #pragma once
+#include "Direction.h"
+#include "GameDefine.h"
 
 #define BLOCK_TYPE_EMPTY 1
 #define BLOCK_TYPE_WALL 2
+#define BLOCK_TYPE_END_OF_MAP 3
 /**
 * @file
 * @brief 이 게임의 공간 단위인 블록 클래스를 구현한 헤더 파일.
@@ -20,7 +23,7 @@ struct NeighborBlockType
 	int down = BLOCK_TYPE_WALL;		///< 아래쪽 블록 Type
 	int left = BLOCK_TYPE_WALL;		///< 왼쪽 블록 Type
 	int right = BLOCK_TYPE_WALL;	///< 오른쪽 블록 Type
-	int empty_count = 0;			///< 상하좌우의 빈 블록 개수
+	int empty_count = 0;			///< 상하좌우의 빈 블록 개수. 갈림길 여부 판단에 사용 가능하다.
 };
 
 /**
@@ -31,28 +34,28 @@ struct NeighborBlockType
 class Block
 {
 private:
-	int row; ///< 블록 단위의 논리적 행(세로) 좌표. 생성자에서 초기화한다.
-	int col; ///< 블록 단위의 논리적 열(가로) 좌표. 생성자에서 초기화한다.
+	int row = 0; ///< 블록 단위의 논리적 행(세로 : y) 좌표. setter로 초기화한다.
+	int col = 0; ///< 블록 단위의 논리적 열(가로 : x) 좌표. setter로 초기화한다.
 	int block_type = BLOCK_TYPE_WALL; ///< 현재 블록의 상태(빈 칸, 벽 등)
 	NeighborBlockType neighbor_type; ///< 상하좌우 블록의 상태를 나타내는 구조체
 protected:
 public:
 	/**
-	* @brief 이 객체의 생성자
+	* @brief 객체 초기 세팅을 맡는 함수
 	* @details 아래의 멤버 변수를 초기화합니다.
-	* 1. row
-	* 2. col
+	* @param[in] col 논리적 x좌표
+	* @param[in] row 논리적 y좌표
 	* @author challenjoy01
 	*/
-	Block(int row, int col);
+	void setBlock(int col, int row);
 	/**
-	* @brief 블록 단위 세로 좌표 getter.
+	* @brief 블록 단위 세로 좌표(y값) getter.
 	* @return row 블록 단위 세로 좌표
 	* @author challenjoy01
 	*/
 	int getRow();
 	/**
-	* @brief 블록 단위 가로 좌표 getter.
+	* @brief 블록 단위 가로 좌표(x값) getter.
 	* @return col 블록 단위 가로 좌표
 	* @author challenjoy01
 	*/
@@ -82,9 +85,17 @@ public:
 	void setNeighborType(int up, int down, int left, int right);
 	/**
 	* @brief 상하좌우의 블록 상태 getter.
-	* return neighbor_type 상하좌우 블록의 상태를 나타내는 구조체
+	* @return neighbor_type 상하좌우 블록의 상태를 나타내는 구조체
 	* @author challenjoy01
 	*/
 	const NeighborBlockType& getNeighborType();
+	/**
+	* @brief 특정 방향에 있는 이웃 블럭의 타입을 가져오는 함수.
+	* @details 특정 방향에 있는 이웃 블럭의 타입을 가져오는 함수.
+	* @param[in] direction 지정할 방향
+	* @return 지정한 방향에 있는 이웃 블럭의 타입
+	* @author challenjoy01
+	*/
+	int getNeighborTypeByDirection(int direction);
 };
 
