@@ -145,3 +145,51 @@ int Direction::getDirectionByLooking(int looking_direction, int next_direction)
 		}
 	}
 }
+
+int Direction::getLookingByDirection(int real_direction, int looking_direction)
+{
+	
+	
+	for (int direction = 0; direction < 4; direction++)
+	{
+		switch (direction)
+		{
+			case FRONT:
+			{
+				if (getFrontByLooking(looking_direction) == real_direction)
+				{
+					return direction;
+				}
+				break;
+			}
+			case RIGHT:
+			{
+				if (getRightByLooking(looking_direction) == real_direction)
+				{
+					return direction;
+				}
+				break;
+			}
+			case BACK:
+			{	
+				if (getBackByLooking(looking_direction) == real_direction)
+				{
+					return direction;
+				}
+				break;
+			}
+			case LEFT:
+			{
+				if (getLeftByLooking(looking_direction) == real_direction)
+				{
+					return direction;
+				}
+				break;
+			}
+			default:
+			{
+				return -1;
+			}
+		}
+	}
+}
