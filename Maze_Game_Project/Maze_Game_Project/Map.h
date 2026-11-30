@@ -7,8 +7,9 @@
 #include "GameDefine.h"
 
 #define DEFAULT_NEXT_DIRECTION_RATE_FRONT 80 ///< 다음 칸이 앞쪽 칸일 기본 확률
+#define MIN_NEXT_DIRECTION_RATE_FRONT 10 ///< 다음 칸이 앞쪽 칸일 최소 확률
 #define DROP_NEXT_DIRECTION_RATE_FRONT 10 ///< 연속으로 앞으로 이동했을 때 감소시킬 앞 칸으로 이동할 확률
-#define MAZE_ROAD_COUNT 150 ///< 미로의 길 칸 개수
+#define MAZE_ROAD_COUNT 600 ///< 미로의 길 칸 개수
 
 
 
@@ -39,7 +40,7 @@ struct BlockPosition
 class Map
 {
 private:
-	int empty_block_count = 150; ///< 맵 내에 존재하는 빈 칸의 개수
+	int empty_block_count = MAZE_ROAD_COUNT; ///< 맵 내에 존재하는 빈 칸의 개수
 	float block_ratio = 0.1; ///< 화면 높이 대비 블록 하나가 차지하는 비율.
 	Block maze_block[MAZE_SIZE][MAZE_SIZE]; ///< 미로를 구성하는 칸들을 모아 놓은 배열
 
@@ -50,14 +51,10 @@ private:
 	int standing_maze_road = 0; ///< 현대 서 있는 maze_road 배열 인덱스
 	int looking_direction = DOWN; ///< 현재 보고 있는 방향
 	int next_direction_rate_front = DEFAULT_NEXT_DIRECTION_RATE_FRONT; ///< 다음 칸이 앞쪽 칸일 확률.
+	BlockPosition maze_road[MAZE_ROAD_COUNT]; ///< 미로의 길 블록 위치를 저장하는 배열
 
 protected:
 public:
-	BlockPosition maze_road[MAZE_ROAD_COUNT]; ///< 미로의 길 블록 위치를 저장하는 배열
-
-	int testx = 0;
-	int testy = 0;
-
 	Map();
 	void makeMaze();
 	/**
@@ -67,7 +64,7 @@ public:
 	* 2-1. 탐색 성공 시 다음 이동 확률을 조정, 이동한 칸을 빈 칸으로 만들고 주변 칸들에 변경 사실을 저장, 이동 방향을 저장, 이동한 좌표 정보를 저장
 	* 2-2. 모든 방향 탐색 실패 시 현재 칸 위치를 전 칸으로 이동, 보고 있는 방향을 전 칸에서 보던 방향으로 변경, 탐색 실패한 방향이 어디였는지 반환
 	* @param[in] road_index 이번에 만들 길이 몇 변째 길 블록인지를 나타내는 변수
-	* @return 이동 상태. 1 - 이동 성공, else - 이동 실패(0 == FRONT, -1 == RIGHT, -2 == BACK, -3 == LEFT)
+	* @return 이동 상태. 1 - 이동 성공, else - 이동 실패(0 == FRONT, -1 == RIGHT, -2 == BACK, -3 == LEFT, -4 == 더 이상 탐색 불가능)
 	* @author challenjoy01
 	*/
 	int makeMazeRoad(int road_index, int movable_front, int movable_right, int movable_left);

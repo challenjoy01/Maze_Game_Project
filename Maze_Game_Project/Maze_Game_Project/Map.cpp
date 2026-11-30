@@ -26,31 +26,36 @@ void Map::makeMaze()
 	/// 랜덤 시드 초기화(스코프는 스레드 단위임)
 	srand(time(NULL));
 	/// 현재 서 있는 위치 변수 초기화
-	standing_x = 0;
-	standing_y = 0;
+	standing_x = 1;
+	standing_y = 1;
 	/// 보고 있는 방향 설정
 	looking_direction = DOWN;
 	/// 첫 시작 위치의 블록 타입을 빈 칸으로 조정
-	maze_block[0][0].setBlockType(BLOCK_TYPE_EMPTY);
-	setSurroundingNeighborTypes(0, 0, BLOCK_TYPE_EMPTY);
+	maze_block[standing_x][standing_y].setBlockType(BLOCK_TYPE_EMPTY);
+	setSurroundingNeighborTypes(standing_x, standing_y, BLOCK_TYPE_EMPTY);
 	maze_road[0].x = standing_x;
-	maze_road[0].x = standing_y;
+	maze_road[0].y = standing_y;
 	maze_road[0].moved_direction = DOWN;
-	int count = 0;
+
 	/// 탐색
 	/// 탐색 완료 후 이동, 관련 처리
-	for (int block_index = 1; block_index < 150; block_index++)
+	for (int block_index = 1; block_index < empty_block_count; block_index++)
 	{
-		
+		/// 이동 불가한 위치를 표시하기 위한 변수
 		bool movable_front = true;
 		bool movable_right = true;
 		bool movable_left = true;
 
 		while (true)
 		{
-			count++;
 			/// 새 칸으로 탐색을 시도한 뒤 결과를 받아서 저장
 			int success_result = makeMazeRoad(block_index, movable_front, movable_right, movable_left);
+
+			/// 탐색을 완료한 뒤 이동 불가한 위치가 쌓이지 않도록 초기화
+			movable_front = true;
+			movable_right = true;
+			movable_left = true;
+
 			/// 1일 경우 성공
 			if (success_result == 1)
 			{
@@ -58,6 +63,11 @@ void Map::makeMaze()
 			}
 			else
 			{
+				/// 더 이상 탐색이 불가능할 경우 미로 생성 종료
+				if (success_result == -4)
+				{
+					return;
+				}
 				/// 탐색 실패하였을 경우. 현재 위치는 1칸 전으로 후퇴한 상태
 				/// 탐색 실패한 위치를 저장
 				/// while문을 빠져나가지 않고, 탐색 실패한 위치를 제외하고 다시 탐색
@@ -92,24 +102,8 @@ void Map::makeMaze()
 					}
 				}// switch
 			}// else
-			if (count > 500)
-			{
-				break;
-			}
 		}// while
-		int x = 10;
-		int y = 25;
-		testx = standing_x;
-		testy = standing_y;
-
-		//int type = maze_block[x][y].getBlockType();
-		//wchar_t buffer[128]; // 문자열을 담을 버퍼
-
-		// 버퍼에 포맷대로 문자열 저장 (float 출력이 필요하면 swprintf_s 사용)
-		//wsprintf(buffer, L"X: %d, Y: %d T : %d", x, y, count);
-		//MessageBox(NULL, buffer, buffer, MB_OK);
 	}// for
-	
 }
 
 int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int movable_left)
@@ -141,6 +135,11 @@ int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int 
 					next_block_pointer = getBlockPointerByDirection(standing_x, standing_y, looking_direction, next_direction);
 					/// 다음 이동 시 좌, 우로 이동할 확률 증가
 					next_direction_rate_front -= DROP_NEXT_DIRECTION_RATE_FRONT;
+					/// 전진 확률이 최소값 아래로 떨어질 경우 최솟값으로 복구
+					if (next_direction_rate_front < MIN_NEXT_DIRECTION_RATE_FRONT)
+					{
+						next_direction_rate_front = MIN_NEXT_DIRECTION_RATE_FRONT;
+					}
 					/// 이동한 실제 방향을 기록
 					moved_direction = Direction::getDirectionByLooking(looking_direction, next_direction);
 					break; /// 3번으로 이동
@@ -206,9 +205,15 @@ int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int 
 			can_move_right == false &&
 			can_move_left == false)
 		{
+			/// 탐색 실패한 지점이 시작점일 경우. 즉, 저 이상 미로를 만들 수 없을 경우
+			if (standing_maze_road == 0)
+			{ 
+				return -4;
+			}
+
 			/// 현재 칸을 한 칸 전으로 이동
 			standing_maze_road--;
-			/// 이번 칸이 바로 전 칸 기준 어느 방향인지
+			/// 이번 칸이 바로 전 칸(실패해서 되돌아갔다면 되돌아간 칸) 기준 어느 방향인지
 			int direction_by_previous_block = Direction::getLookingByDirection(looking_direction, maze_road[standing_maze_road].moved_direction);
 
 			/// 바로 전 칸으로 이동(바로 전 칸으로 돌아가기.)
@@ -225,8 +230,6 @@ int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int 
 	
 	/// 이동할 칸을 빈 칸으로 설정
 	next_block_pointer->setBlockType(BLOCK_TYPE_EMPTY);
-	/// 이동한 칸의 상하좌우 칸의 Neighbor 정보 갱신
-	setSurroundingNeighborTypes(standing_x, standing_y, BLOCK_TYPE_EMPTY);
 	/// 보고 있는 방향을 구조체에 저장
 	maze_road[road_index].moved_direction = moved_direction;
 	/// 이동한 방향(보고 있는 방향)을 변수에 기록
@@ -238,6 +241,8 @@ int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int 
 	standing_x = maze_road[road_index].x;
 	standing_y = maze_road[road_index].y;
 	standing_maze_road = road_index;
+	/// 이동한 칸의 상하좌우 칸의 Neighbor 정보 갱신
+	setSurroundingNeighborTypes(standing_x, standing_y, BLOCK_TYPE_EMPTY);
 	/// 이동 성공 후 종료
 	return 1;
 }// makeMazeRoad()
@@ -249,7 +254,7 @@ int Map::canMove(int next_direction)
 	int move_flag = 1; ///< 이동할지 이동을 취소할지 나타내는 플래그. 1이면 이동, 아니면 이동 취소
 
 	Block* next_block_pointer = getBlockPointerByDirection(standing_x, standing_y, looking_direction, next_direction); ///< 이동할 블럭의 포인터
-
+	int next_looking_direction = Direction::getDirectionByLooking(looking_direction, next_direction); ///< 이동할 블럭에서 보고 있을 방향
 	if (next_block_pointer == nullptr)
 	{
 		/// 이동할 칸이 맵 밖이면 이동 취소
@@ -262,15 +267,15 @@ int Map::canMove(int next_direction)
 		move_flag = 0;
 	}
 	/// 이동할 칸 방향으로 2칸 위치의 칸 상태 확인
-	if (next_block_pointer->getNeighborTypeByDirection(Direction::getFrontByLooking(looking_direction)) == BLOCK_TYPE_EMPTY ||
-		next_block_pointer->getNeighborTypeByDirection(Direction::getFrontByLooking(looking_direction)) == BLOCK_TYPE_END_OF_MAP)
+	if (next_block_pointer->getNeighborTypeByDirection(Direction::getFrontByLooking(next_looking_direction)) == BLOCK_TYPE_EMPTY ||
+		next_block_pointer->getNeighborTypeByDirection(Direction::getFrontByLooking(next_looking_direction)) == BLOCK_TYPE_END_OF_MAP)
 	{
 		/// 빈 칸이거나 맵 밖일 경우 이동 취소
 		move_flag = 0;
 	}
 	/// 이동할 칸의 양 옆 중 하나라도 빈 칸이라면 이동 취소
-	if (next_block_pointer->getNeighborTypeByDirection(Direction::getRightByLooking(looking_direction)) == BLOCK_TYPE_EMPTY ||
-		next_block_pointer->getNeighborTypeByDirection(Direction::getLeftByLooking(looking_direction)) == BLOCK_TYPE_EMPTY)
+	if (next_block_pointer->getNeighborTypeByDirection(Direction::getRightByLooking(next_looking_direction)) == BLOCK_TYPE_EMPTY ||
+		next_block_pointer->getNeighborTypeByDirection(Direction::getLeftByLooking(next_looking_direction)) == BLOCK_TYPE_EMPTY)
 	{
 		/// 둘 중 하나라도 빈 칸일 경우 이동 취소
 		move_flag = 0;
@@ -359,8 +364,8 @@ void Map::setSurroundingNeighborTypes(int standing_block_x, int standing_block_y
 	}
 
 	/// LEFT위치의 블록이 존재할 경우
-	if ((standing_block_x - 1 >= 0 && standing_block_x - 1 < MAZE_SIZE - 1) &&
-		(standing_block_y >= 0 && standing_block_y < MAZE_SIZE - 1))
+	if ((standing_block_x - 1 >= 0 && standing_block_x - 1 <= MAZE_SIZE - 1) &&
+		(standing_block_y >= 0 && standing_block_y <= MAZE_SIZE - 1))
 	{
 		/// LEFT 위치 블록의 NeighborType RIGHT를 갱신
 		maze_block[standing_block_x - 1][standing_block_y].setNeighborType(0, 0, 0, type);
