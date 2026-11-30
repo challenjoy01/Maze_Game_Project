@@ -36,6 +36,7 @@ void Map::makeMaze()
 	maze_road[0].x = standing_x;
 	maze_road[0].y = standing_y;
 	maze_road[0].moved_direction = DOWN;
+	road_count++;
 
 	/// 탐색
 	/// 탐색 완료 후 이동, 관련 처리
@@ -103,6 +104,8 @@ void Map::makeMaze()
 				}// switch
 			}// else
 		}// while
+		/// 성공적으로 칸을 추가하였을 때 카운트를 올린다
+		road_count++;
 	}// for
 }
 

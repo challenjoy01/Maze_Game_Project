@@ -48,9 +48,10 @@ private:
 	//-------------------------------------미로 생성을 위한 변수--------------------------------//
 	int standing_x = 0; ///< 현재 서 있는 x위치
 	int standing_y = 0; ///< 현재 서 있는 y위치
-	int standing_maze_road = 0; ///< 현대 서 있는 maze_road 배열 인덱스
+	int standing_maze_road = 0; ///< 현재 서 있는 maze_road 배열 인덱스
 	int looking_direction = DOWN; ///< 현재 보고 있는 방향
 	int next_direction_rate_front = DEFAULT_NEXT_DIRECTION_RATE_FRONT; ///< 다음 칸이 앞쪽 칸일 확률.
+	int road_count = 0; ///< 미로의 길 블록 길이를 저장하는 함수(비정상 종료시 배열 길이와 정상 저장된 값의 길이가 다를 수 있음)
 	BlockPosition maze_road[MAZE_ROAD_COUNT]; ///< 미로의 길 블록 위치를 저장하는 배열
 
 protected:
