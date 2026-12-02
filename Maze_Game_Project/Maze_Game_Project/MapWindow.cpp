@@ -14,6 +14,12 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     {
     case WM_CREATE:
     {
+
+    }
+    break;
+    case WM_SIZE:
+    {
+        resizeBitmap(hWnd, lParam);
     }
     break;
     case WM_COMMAND:
@@ -38,11 +44,13 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
         PAINTSTRUCT ps;
         HDC hdc = BeginPaint(hWnd, &ps);
         // TODO: 여기에 hdc를 사용하는 그리기 코드를 추가합니다...
+        /// 화면 그리기
+        updateGameWindow(hdc);
         EndPaint(hWnd, &ps);
     }
     break;
     case WM_DESTROY:
-        PostQuitMessage(0);
+        //PostQuitMessage(0);
         break;
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);
@@ -50,16 +58,76 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     return 0;
 }
 
-
-
-MapWindow::MapWindow()
+void MapWindow::drawBitmap(HDC bitmap_DC)
 {
+    for (int i_x = 0; i_x < MAZE_SIZE; i_x++)
+    {
+        for (int i_y = 0; i_y < MAZE_SIZE; i_y++)
+        {
+            int index = i_x * MAZE_SIZE + i_y;
+            int x = maze_block[index].getCol();
+            int y = maze_block[index].getRow();
+            int type = maze_block[index].getBlockType();
+            if (type == BLOCK_TYPE_WALL)
+            {
+                // 그릴 때 RECT 구조체만 넘겨서 바로 채움
+                RECT rect = {
+                (x * client_width) / MAZE_SIZE,
+                (y * client_width) / MAZE_SIZE,
+                ((x + 1) * client_width) / MAZE_SIZE,
+                ((y + 1) * client_width) / MAZE_SIZE
+                };
+                FillRect(bitmap_DC, &rect, wallBrush);
+            }
+            else if (type == BLOCK_TYPE_EMPTY)
+            {
+                RECT rect = {
+                (x * client_width) / MAZE_SIZE,
+                (y * client_width) / MAZE_SIZE,
+                ((x + 1) * client_width) / MAZE_SIZE,
+                ((y + 1) * client_width) / MAZE_SIZE
+                };
+                FillRect(bitmap_DC, &rect, roadBrush);
+            }
+        }// for
+    }// for
+
+    /// 테스트 코드
+    /*
+    for (int i = 0; i < MAZE_ROAD_COUNT; i++)
+    {
+        int index = map.maze_road[i].x * MAZE_SIZE + map.maze_road[i].y;
+        int x = maze_block[index].getCol();
+        int y = maze_block[index].getRow();
+        wchar_t buffer[128]; // 문자열을 담을 버퍼
+
+        wsprintf(buffer, L"%d", i);
+        TextOut(hdc, x * width, y * width, buffer, lstrlenW(buffer));
+    }
+    */
+    //HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
+    //RECT rect = { map.testx * width, map.testy * width, map.testx * width + width, map.testy * width + width };
+    //FillRect(hdc, &rect, redBrush);
+    //DeleteObject(redBrush);
+    DeleteObject(wallBrush);
+    DeleteObject(roadBrush);
+}
+
+MapWindow::MapWindow(GameObject* game_obj)
+{
+    this->game_obj = game_obj;
+    this->maze_block = game_obj->maze_block;
 	window_background_color = CreateSolidBrush(RGB(100, 100, 100));
 	window_name = L"MapWindow";
 	window_style_ex = WS_EX_DLGMODALFRAME; // 입체적인 이중 테두리를 적용한 대화 상자 형태 프레임 스타일 적용
 	window_id = (HMENU)MAP_WINDOW_ID;	
 }
 
+MapWindow::~MapWindow()
+{
+    DeleteObject(wallBrush);
+    DeleteObject(roadBrush);
+}
 
 void MapWindow::resizeWindow(HWND hWnd)
 {

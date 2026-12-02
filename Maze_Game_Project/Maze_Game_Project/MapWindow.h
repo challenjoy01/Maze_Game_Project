@@ -1,6 +1,9 @@
 #pragma once
 #include "Resource.h"
 #include "BaseWindow.h"
+#include "GameDefine.h"
+#include "GameObject.h"
+#include "Map.h"
 
 #define MAP_WINDOW_ID 1002 ///< 맵 창의 ID
 /**
@@ -21,6 +24,12 @@ class MapWindow : public BaseWindow
 private:
 	float window_height_ratio = 0.35; ///< 이 창의 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
 	float window_margin_ratio = 0.05; ///< 이 창과 부모 창 가장자리 사이의 여백 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
+
+	//------------------------------------미로 그리기 관련 변수-----------------------------//
+	HBRUSH wallBrush = CreateSolidBrush(RGB(50, 50, 50));
+	HBRUSH roadBrush = CreateSolidBrush(RGB(255, 255, 255));
+	GameObject* game_obj = nullptr;
+	Block* maze_block = nullptr;
 protected:
 	/**
 	* @brief 이 클래스 창의 메시지 처리기
@@ -32,6 +41,12 @@ protected:
 	* @author challenjoy01
 	*/
 	LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+	/**
+	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @author challenjoy01
+	*/
+	void drawBitmap(HDC bitmap_DC);
 public:
 	/**
 	* @brief 이 객체의 생성자
@@ -42,7 +57,8 @@ public:
 	* 4. window_id
 	* @author challenjoy01
 	*/
-	MapWindow();
+	MapWindow(GameObject* game_obj);
+	~MapWindow();
 	/**
 	* @brief 창 크기 정의 및 재조정을 맡는 함수
 	* @details 창 크기 정의 및 재조정을 맡는 함수
