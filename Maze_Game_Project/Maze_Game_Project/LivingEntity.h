@@ -1,0 +1,123 @@
+#pragma once
+#include "Entity.h"
+#include "Direction.h"
+
+/**
+* @file
+* @brief 게임 맵 상의 살아있는 모든 객체들의 공통 부모 클래스를 구현한 헤더 파일.
+* @details 게임 맵 상의 살아있는 모든 객체들의 공통 부모 클래스를 구현한 헤더 파일.
+* @author challenjoy01
+*/
+
+/**
+* @brief 게임 맵 상의 살아있는 모든 객체들의 공통 부모 클래스.
+* @details 게임 맵 상의 살아있는 모든 객체들의 공통 부모 클래스.
+* @author challenjoy01
+*/
+class LivingEntity : public Entity
+{
+private:
+protected:
+	//-------------------------------능력치----------------------------------//
+	int attack = 0;		///< 공격력
+	int hp = 0;			///< 체력
+	int def = 0;		///< 방어력
+	float speed = 0;	///< 속도
+
+	//-------------------------------위치, 방향 관련 변수-----------------------------//
+	int looking_direction = 0;			///< 이 객체가 보고 있는 방향
+	int sub_standing_block_x = 0;		///< 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
+	int sub_standing_block_y = 0;		///< 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
+public:
+	/**
+* @brief 공격력 getter.
+* @return attack 공격력
+* @author challenjoy01
+*/
+	int getAttack();
+	/**
+	* @brief 공격력 setter.
+	* @param[in] attack 공격력
+	* @author challenjoy01
+	*/
+	void setAttack(int attack);
+
+	/**
+	* @brief 체력 getter.
+	* @return hp 체력
+	* @author challenjoy01
+	*/
+	int getHp();
+	/**
+	* @brief 체력 setter.
+	* @param[in] hp 체력
+	* @author challenjoy01
+	*/
+	void setHp(int hp);
+
+	/**
+	* @brief 방어력 getter.
+	* @return def 방어력
+	* @author challenjoy01
+	*/
+	int getDef();
+	/**
+	* @brief 방어력 setter.
+	* @param[in] def 방어력
+	* @author challenjoy01
+	*/
+	void setDef(int def);
+
+	/**
+	* @brief 속도 getter.
+	* @return speed 속도
+	* @author challenjoy01
+	*/
+	float getSpeed();
+	/**
+	* @brief 속도 setter.
+	* @param[in] speed 속도
+	* @author challenjoy01
+	*/
+	void setSpeed(float speed);
+
+	/**
+	* @brief 이 객체가 보고 있는 방향 getter.
+	* @return looking_direction 이 객체가 보고 있는 방향
+	* @author challenjoy01
+	*/
+	int getLookingDirection();
+	/**
+	* @brief 이 객체가 보고 있는 방향 setter.
+	* @param[in] looking_direction 이 객체가 보고 있는 방향
+	* @author challenjoy01
+	*/
+	void setLookingDirection(int looking_direction);
+
+	/**
+	* @brief 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표) getter.
+	* @return sub_standing_block_x 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
+	* @author challenjoy01
+	*/
+	int getSubStandingBlockX();
+	/**
+	* @brief 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표) setter.
+	* @param[in] sub_standing_block_x 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
+	* @author challenjoy01
+	*/
+	void setSubStandingBlockX(int sub_standing_block_x);
+
+	/**
+	* @brief 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표) getter.
+	* @return sub_standing_block_y 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
+	* @author challenjoy01
+	*/
+	int getSubStandingBlockY();
+	/**
+	* @brief 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표) setter.
+	* @param[in] sub_standing_block_y 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
+	* @author challenjoy01
+	*/
+	void setSubStandingBlockY(int sub_standing_block_y);
+};
+
