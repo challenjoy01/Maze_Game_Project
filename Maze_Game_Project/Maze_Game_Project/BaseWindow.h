@@ -29,6 +29,14 @@ protected:
 	HMENU window_id = nullptr; ///< 이 창의 ID.
 	RECT window_rect = { 0 }; ///< 창의 영역을 저장할 RECT 구조체
 
+	int client_width = 10; ///< 창의 너비를 저장하는 멤버 변수(0으로 초기화 했을 때 문제가 생길 수 있다고 판단되어 일단 10으로 초기화)
+	int client_height = 10; ///< 창의 높이를 저장하는 멤버 변수(0으로 초기화 했을 때 문제가 생길 수 있다고 판단되어 일단 10으로 초기화)
+
+	//----------------------------------------그래픽 처리를 위한 멤버 변수----------------------------------//
+	HDC bitmap_DC = nullptr;		///< 비트맵에 그리기 위한 HDC
+	HBITMAP back_bitmap = nullptr;	///< 백버퍼 비트맵
+	HBITMAP old_bitmap = nullptr;	///< 사용할 비트맵과 교환된 bitmap_DC의 기본 비트맵을 보관하기 위한 비트맵
+
 	/**
 	* @brief 이 프로세스에서 발생하는 메시지를 받을 최상위 WndProc. 여기서 메시지가 발생한 WndProc로 메시지를 전달한다. 모든 RegisterClass에는 이 함수를 등록한다.
 	* @details 이 프로세스에서 발생하는 메시지를 받을 최상위 WndProc. static 이므로 1개만 존재하며 여기서 메시지가 발생한 WndProc로 메시지를 전달한다.
@@ -93,7 +101,34 @@ public:
 	* @author challenjoy01
 	*/
 	void setup(HINSTANCE hInst);
-
+	/**
+	* @brief 이 창에서 사용할 비트맵을 초기화하거나, 크기를 바꾸는 함수. WM_SIZE에서 사용한다.
+	* @details 이 창에서 사용할 비트맵을 초기화하거나, 크기를 바꾸는 함수. WM_SIZE에서 사용하는 것을 상정하고 만들었으므로 다른 곳에서 사용하려면
+	*  lParam 대신 width, height를 받아 오는 새로운 함수를 만들어야 한다.
+	* @param[in] hWnd 이 창의 핸들
+	* @param[in] hInst 재설정한 창 크기에 대한 정보를 담은 매개변수(WM_SIZE에서 실행했다고 가정했을 때)
+	* @author challenjoy01
+	*/
+	void resizeBitmap(HWND hWnd, LPARAM lParam);
+	/**
+	* @brief 이 창에서 사용한 비트맵을 삭제하는 함수.
+	* @details 이 창에서 사용한 비트맵을 삭제하는 함수. 
+	* @author challenjoy01
+	*/
+	void deleteBitmap();
+	/**
+	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수. 자식 창에서 오버라이딩 해야합니다.
+	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수. 자식 창에서 오버라이딩 해야합니다.
+	* @author challenjoy01
+	*/
+	virtual void drawBitmap(HDC bitmap_DC) = 0;
+	/**
+	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리고 화면에 출력하는 함수.
+	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리고 화면에 출력하는 함수.
+	* @param[in] hdc 화면의 DC 핸들
+	* @author challenjoy01
+	*/
+	void updateGameWindow(HDC hdc);
 	/**
 	* @brief 이 객체의 각종 상태를 업데이트 할 때 사용하는 함수
 	* @details 이 객체의 각종 상태를 업데이트 할 때 사용하는 함수

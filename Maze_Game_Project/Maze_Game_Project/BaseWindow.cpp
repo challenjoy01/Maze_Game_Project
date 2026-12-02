@@ -78,12 +78,16 @@ ATOM BaseWindow::RegisterWindowClass()
 
 BaseWindow::BaseWindow()
 {
-
+    
 }
 
 
 BaseWindow::~BaseWindow()
 {
+    /// 비트맵 삭제
+    deleteBitmap();
+
+    /// 색 객체 삭제
     if (window_background_color != nullptr)
     {
         DeleteObject(window_background_color);
@@ -119,6 +123,62 @@ void BaseWindow::setup(HINSTANCE hInst)
 {
     this->hInst = hInst;
 }
+
+void BaseWindow::resizeBitmap(HWND hWnd, LPARAM lParam)
+{
+    client_width = LOWORD(lParam);
+    client_height = HIWORD(lParam);
+
+    /// 기존 비트맵 삭제
+    deleteBitmap();
+
+    /// 현재 크기 비트맵을 다시 생성
+    
+    /// 비트맵과 비트맵용 hdc 생성을 위해 잠시만 생성하는 hdc
+    HDC hdc = GetDC(hWnd);
+    
+    /// 메모리 그리기용 hdc 생성. 초기에는 1 * 1 크기의 흑백 비트맵을 가지고 있음
+    bitmap_DC = CreateCompatibleDC(hdc);
+    /// 화면과 동일한 설정의 백버퍼 비트맵 생성
+    back_bitmap = CreateCompatibleBitmap(hdc, client_width, client_height);
+    /// bitmap_DC가 가지고 있던 기본 비트맵을 back_bitmap과 교환한 후 보관
+    old_bitmap = (HBITMAP)SelectObject(bitmap_DC, back_bitmap);
+
+    ReleaseDC(hWnd, hdc);
+}
+
+void BaseWindow::deleteBitmap()
+{
+    /// HDC가 존재하지 않을 경우 return(백버퍼의 HDC, 비트맵, 보관용 비트맵은 언제나 한 번에 생성하고, 삭제한다고 가정하고 만들었음)
+    if (bitmap_DC == nullptr)
+    {
+        return;
+    }
+
+    /// 백버퍼 HDC의 기본 비트맵 돌려준 후 변수 비우기
+    SelectObject(bitmap_DC, old_bitmap);
+    old_bitmap = nullptr;
+
+    /// 백버퍼 비트맵 삭제
+    DeleteObject(back_bitmap);
+    back_bitmap = nullptr;
+
+    /// 백버퍼 HDC 삭제
+    DeleteDC(bitmap_DC);
+    bitmap_DC = nullptr;
+}
+
+void BaseWindow::updateGameWindow(HDC hdc)
+{
+    /// 비트맵에 그리기
+    drawBitmap(bitmap_DC);
+    /// 비트맵을 화면에 출력
+    BitBlt(hdc, 0, 0, client_width, client_height, bitmap_DC, 0, 0, SRCCOPY);
+}
+
+
+
+
 
 void BaseWindow::update()
 {
