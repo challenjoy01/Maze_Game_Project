@@ -2,6 +2,7 @@
 #include "BaseWindow.h"
 #include "MapWindow.h"
 #include "StatusWindow.h"
+#include "GameObject.h"
 #include "Map.h"
 
 #include "Resource.h"
@@ -22,10 +23,9 @@
 class MainWindow : public BaseWindow
 {
 private:
-	Map map;
-	Block* maze_block;
+	GameObject game_obj;
 	//------------------------------------자식 창 객체-----------------------------------------//
-	MapWindow map_window; ///< 지도를 표시하는 창 객체
+	MapWindow map_window{&game_obj}; ///< 지도를 표시하는 창 객체
 	StatusWindow status_window; ///< 상태와 능력치 등 정보를 표시하는 하단 창 객체
 
 	//-----------------------------------메인 창 멤버 변수들------------------------------------//
@@ -41,6 +41,12 @@ protected:
 	* @author challenjoy01
 	*/
 	LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+	/**
+	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @author challenjoy01
+	*/
+	void drawBitmap(HDC bitmap_DC);
 public:
 	MainWindow();
 	/**

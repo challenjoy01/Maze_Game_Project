@@ -37,14 +37,14 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_CREATE:
     {
         createAllChildWindows(hWnd);
-        map.makeMaze();
-        maze_block = map.getMazeBlock();
+        game_obj. map.makeMaze();
     }
     break;
     case WM_SIZE:
     {
         map_window.resizeWindow(hWnd);
         status_window.resizeWindow(hWnd);
+        resizeBitmap(hWnd, lParam);
     }
     break;
     case WM_COMMAND:
@@ -68,48 +68,7 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     {
         PAINTSTRUCT ps;
         HDC hdc = BeginPaint(hWnd, &ps);
-        HBRUSH wallBrush = CreateSolidBrush(RGB(50, 50, 50));
-        HBRUSH roadBrush = CreateSolidBrush(RGB(255, 255, 255));
-        int width = 20;
         // TODO: 여기에 hdc를 사용하는 그리기 코드를 추가합니다...
-        for (int i_x = 0; i_x < MAZE_SIZE; i_x++)
-        {
-            for (int i_y = 0; i_y < MAZE_SIZE; i_y++)
-            {
-                int index = i_x * MAZE_SIZE + i_y;
-                int x = maze_block[index].getCol();
-                int y = maze_block[index].getRow();
-                int type = maze_block[index].getBlockType();
-                if (type == BLOCK_TYPE_WALL)
-                {
-                    // 그릴 때 RECT 구조체만 넘겨서 바로 채움
-                    RECT rect = { x * width, y * width, x * width + width, y * width + width };
-                    FillRect(hdc, &rect, wallBrush);
-                }
-                else if (type == BLOCK_TYPE_EMPTY)
-                {
-                    RECT rect = { x * width, y * width, x * width + width, y * width + width };
-                    FillRect(hdc, &rect, roadBrush);
-                }
-            }// for
-        }// for
-        for (int i = 0; i < MAZE_ROAD_COUNT; i++)
-        {
-            int index = map.maze_road[i].x * MAZE_SIZE + map.maze_road[i].y;
-            int x = maze_block[index].getCol();
-            int y = maze_block[index].getRow();
-            wchar_t buffer[128]; // 문자열을 담을 버퍼
-            
-            wsprintf(buffer, L"%d", i);
-            TextOut(hdc, x * width, y * width, buffer, lstrlenW(buffer));
-        }
-        HBRUSH redBrush = CreateSolidBrush(RGB(255, 0, 0));
-
-        RECT rect = { map.testx * width, map.testy * width, map.testx * width + width, map.testy * width + width };
-        FillRect(hdc, &rect, redBrush);
-        DeleteObject(redBrush);
-        DeleteObject(wallBrush);
-        DeleteObject(roadBrush);
         EndPaint(hWnd, &ps);
     }
     break;
@@ -122,6 +81,10 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     return 0;
 }
 
+void MainWindow::drawBitmap(HDC bitmap_DC)
+{
+
+}
 
 MainWindow::MainWindow()
 {
