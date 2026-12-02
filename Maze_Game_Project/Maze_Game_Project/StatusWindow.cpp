@@ -16,6 +16,11 @@ LRESULT StatusWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPa
     {
     }
     break;
+    case WM_SIZE:
+    {
+        resizeBitmap(hWnd, lParam);
+    }
+    break;
     case WM_COMMAND:
     {
         int wmId = LOWORD(wParam);
@@ -50,7 +55,10 @@ LRESULT StatusWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPa
     return 0;
 }
 
+void StatusWindow::drawBitmap(HDC bitmap_DC)
+{
 
+}
 
 StatusWindow::StatusWindow()
 {

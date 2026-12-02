@@ -31,6 +31,12 @@ protected:
 	* @author challenjoy01
 	*/
 	LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+	/**
+	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
+	* @author challenjoy01
+	*/
+	void drawBitmap(HDC bitmap_DC);
 public:
 	/**
 	* @brief 이 객체의 생성자
