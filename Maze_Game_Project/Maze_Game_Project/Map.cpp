@@ -238,8 +238,8 @@ int Map::makeMazeRoad(int road_index, int movable_front, int movable_right, int 
 	/// 이동한 방향(보고 있는 방향)을 변수에 기록
 	looking_direction = moved_direction;
 	/// 이동한 칸의 좌표를 기록
-	maze_road[road_index].x = next_block_pointer->getCol();
-	maze_road[road_index].y = next_block_pointer->getRow();
+	maze_road[road_index].x = next_block_pointer->getStandingBlockX();
+	maze_road[road_index].y = next_block_pointer->getStandingBlockY();
 	/// 현재 칸 좌표를 이동한 칸으로 갱신
 	standing_x = maze_road[road_index].x;
 	standing_y = maze_road[road_index].y;
