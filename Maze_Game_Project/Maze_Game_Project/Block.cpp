@@ -7,27 +7,27 @@
 * @author challenjoy01
 */
 
-void Block::setBlock(int col, int row)
+void Block::setBlock(int standing_block_x, int standing_block_y)
 {
-	this->row = row;
-	this->col = col;
+	this->standing_block_y = standing_block_y;
+	this->standing_block_x = standing_block_x;
 
-	if (col == 0)
+	if (standing_block_x == 0)
 	{
 		// x가 0일 경우 왼쪽 Type을 맵 밖으로 저장
 		neighbor_type.left = BLOCK_TYPE_END_OF_MAP;
 	}
-	if (row == 0)
+	if (standing_block_y == 0)
 	{
 		// y가 0일 경우 위쪽 Type을 맵 밖으로 저장
 		neighbor_type.up = BLOCK_TYPE_END_OF_MAP;
 	}
-	if (col == MAZE_SIZE - 1)
+	if (standing_block_x == MAZE_SIZE - 1)
 	{
 		// x가 MAZE_SIZE - 1일 경우 오른쪽 Type을 맵 밖으로 저장
 		neighbor_type.right = BLOCK_TYPE_END_OF_MAP;
 	}
-	if (row == MAZE_SIZE - 1)
+	if (standing_block_y == MAZE_SIZE - 1)
 	{
 		// y가 MAZE_SIZE - 1일 경우 아래쪽 Type을 맵 밖으로 저장
 		neighbor_type.down = BLOCK_TYPE_END_OF_MAP;
@@ -35,14 +35,14 @@ void Block::setBlock(int col, int row)
 }
 
 
-int Block::getRow()
+int Block::getStandingBlockY()
 {
-	return row;
+	return standing_block_y;
 }
 
-int Block::getCol()
+int Block::getStandingBlockX()
 {
-	return col;
+	return standing_block_x;
 }
 
 

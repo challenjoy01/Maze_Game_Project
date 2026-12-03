@@ -1,6 +1,7 @@
 #pragma once
 #include "Direction.h"
 #include "GameDefine.h"
+#include "Entity.h"
 
 #define BLOCK_TYPE_EMPTY 1
 #define BLOCK_TYPE_WALL 2
@@ -31,11 +32,9 @@ struct NeighborBlockType
 * @details 이 게임의 공간 단위인 블록에 대한 정보와 기능을 구현한 클래스. 블록은 상태에 따라 벽 또는 빈 공간이 될 수 있다.
 * @author challenjoy01
 */
-class Block
+class Block : public Entity
 {
 private:
-	int row = 0; ///< 블록 단위의 논리적 행(세로 : y) 좌표. setter로 초기화한다.
-	int col = 0; ///< 블록 단위의 논리적 열(가로 : x) 좌표. setter로 초기화한다.
 	int block_type = BLOCK_TYPE_WALL; ///< 현재 블록의 상태(빈 칸, 벽 등)
 	NeighborBlockType neighbor_type; ///< 상하좌우 블록의 상태를 나타내는 구조체
 protected:
@@ -43,23 +42,23 @@ public:
 	/**
 	* @brief 객체 초기 세팅을 맡는 함수
 	* @details 아래의 멤버 변수를 초기화합니다.
-	* @param[in] col 논리적 x좌표
-	* @param[in] row 논리적 y좌표
+	* @param[in] standing_block_x 논리적 x좌표
+	* @param[in] standing_block_y 논리적 y좌표
 	* @author challenjoy01
 	*/
-	void setBlock(int col, int row);
+	void setBlock(int standing_block_x, int standing_block_y);
 	/**
 	* @brief 블록 단위 세로 좌표(y값) getter.
-	* @return row 블록 단위 세로 좌표
+	* @return standing_block_y 블록 단위 세로 좌표
 	* @author challenjoy01
 	*/
-	int getRow();
+	int getStandingBlockY();
 	/**
 	* @brief 블록 단위 가로 좌표(x값) getter.
-	* @return col 블록 단위 가로 좌표
+	* @return standing_block_x 블록 단위 가로 좌표
 	* @author challenjoy01
 	*/
-	int getCol();
+	int getStandingBlockX();
 	/**
 	* @brief 블록 상태 setter.
 	* @param[in] type 적용할 블록 타입
