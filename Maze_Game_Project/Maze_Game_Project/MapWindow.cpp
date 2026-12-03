@@ -65,8 +65,8 @@ void MapWindow::drawBitmap(HDC bitmap_DC)
         for (int i_y = 0; i_y < MAZE_SIZE; i_y++)
         {
             int index = i_x * MAZE_SIZE + i_y;
-            int x = maze_block[index].getCol();
-            int y = maze_block[index].getRow();
+            int x = maze_block[index].getStandingBlockX();
+            int y = maze_block[index].getStandingBlockY();
             int type = maze_block[index].getBlockType();
             if (type == BLOCK_TYPE_WALL)
             {
@@ -97,8 +97,8 @@ void MapWindow::drawBitmap(HDC bitmap_DC)
     for (int i = 0; i < MAZE_ROAD_COUNT; i++)
     {
         int index = map.maze_road[i].x * MAZE_SIZE + map.maze_road[i].y;
-        int x = maze_block[index].getCol();
-        int y = maze_block[index].getRow();
+        int x = maze_block[index].getStandingBlockX();
+        int y = maze_block[index].getStandingBlockY();
         wchar_t buffer[128]; // 문자열을 담을 버퍼
 
         wsprintf(buffer, L"%d", i);
