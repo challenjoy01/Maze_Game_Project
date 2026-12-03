@@ -1,4 +1,5 @@
 #pragma once
+#include "GameDefine.h"
 
 /**
 * @file
@@ -23,6 +24,8 @@ protected:
 	int standing_block_y = 0;			///< 현재 위치한 블록 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
 	float physical_position_x = 0;		///< 중심의 물리적 x 위치(화면상 x좌표) 화면 밖일 경우 -999
 	float physical_position_y = 0;		///< 중심의 물리적 y 위치(화면상 y좌표) 화면 밖일 경우 -999
+
+	int section = 0; ///< 이 객체가 현재 위치한 구역. 맵을 (화면에 보이는 크기) * section으로 나눈 구역 중 어디에 위치해 있는지 나타내는 변수
 public:
 	/**
 	* @brief 중심의 논리적 x 위치 getter.
@@ -96,6 +99,17 @@ public:
 	* @author challenjoy01
 	*/
 	void setPhysicalPositionY(float physical_position_y);
-
+	/**
+	* @brief 현재 위치한 구역 getter.
+	* @return sectione 현재 위치한 구역
+	* @author challenjoy01
+	*/
+	int getSection();
+	/**
+	* @brief 현재 위치한 구역 setter. 현재 위치한 블록 위치가 바뀔 때마다 실행해야 한다.
+	* @param[in] sectione 현재 위치한 구역
+	* @author challenjoy01
+	*/
+	void setSection();
 };
 
