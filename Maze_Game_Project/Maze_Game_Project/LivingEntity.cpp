@@ -10,7 +10,15 @@ int LivingEntity::getAttack() { return attack; }
 void LivingEntity::setAttack(int attack) { this->attack = attack; }
 
 int LivingEntity::getHp() { return hp; }
-void LivingEntity::setHp(int hp) { this->hp = hp; }
+void LivingEntity::setHp(int hp) 
+{
+	/// 최대 hp를 넘지 않도록 제한
+	/// 0이하로 떨어지지 않도록 제한
+	if (hp <= max_hp && hp >= 0)
+	{
+		this->hp = hp;
+	}
+}
 
 int LivingEntity::getDef() { return def; }
 void LivingEntity::setDef(int def) { this->def = def; }

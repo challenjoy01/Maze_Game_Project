@@ -22,13 +22,15 @@ protected:
 	int isAlive = 1;	///< 객체가 살아있는 상태인지 구분하는 변수. 1 - 살아있음, 0 - 죽어있음
 
 	//-------------------------------능력치----------------------------------//
-	int attack = 0;		///< 공격력
-	int hp = 0;			///< 체력
-	int def = 0;		///< 방어력
-	float speed = 0;	///< 속도
+	int attack = 0;					///< 공격력
+	int max_hp = 0;					///< 최대 체력
+	int hp = 0;						///< 현재 체력
+	int def = 0;					///< 방어력
+	float speed_block_ratio = 0;	///< 블록 대비 속도 비율(프레임당 움직이는 거리가 블럭의 변 길이에 비해 몇 퍼센트일지)
+	float speed = 0;				///< 속도(실제로 프레임당 움직이는 거리 = 블록 변 길이의 반 * speed_block_ratio)
 
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
-	int looking_direction = 0;					///< 이 객체가 보고 있는 방향
+	int looking_direction = DOWN;					///< 이 객체가 보고 있는 방향
 	int sub_standing_block_direction = DOWN;	///< 걸쳐 있는 블록의 방향
 	int sub_standing_block_x = 0;				///< 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
 	int sub_standing_block_y = 0;				///< 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
@@ -60,14 +62,14 @@ public:
 	void setAttack(int attack);
 
 	/**
-	* @brief 체력 getter.
-	* @return hp 체력
+	* @brief 현재 체력 getter.
+	* @return hp 현재 체력
 	* @author challenjoy01
 	*/
 	int getHp();
 	/**
-	* @brief 체력 setter.
-	* @param[in] hp 체력
+	* @brief 현재 체력 setter.
+	* @param[in] hp 현재 체력
 	* @author challenjoy01
 	*/
 	void setHp(int hp);
