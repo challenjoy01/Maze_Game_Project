@@ -18,6 +18,9 @@ class LivingEntity : public Entity
 {
 private:
 protected:
+	//-------------------------------상태 변수----------------------------------//
+	int isAlive = 1;	///< 객체가 살아있는 상태인지 구분하는 변수. 1 - 살아있음, 0 - 죽어있음
+
 	//-------------------------------능력치----------------------------------//
 	int attack = 0;		///< 공격력
 	int hp = 0;			///< 체력
@@ -25,15 +28,29 @@ protected:
 	float speed = 0;	///< 속도
 
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
-	int looking_direction = 0;			///< 이 객체가 보고 있는 방향
-	int sub_standing_block_x = 0;		///< 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
-	int sub_standing_block_y = 0;		///< 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
+	int looking_direction = 0;					///< 이 객체가 보고 있는 방향
+	int sub_standing_block_direction = DOWN;	///< 걸쳐 있는 블록의 방향
+	int sub_standing_block_x = 0;				///< 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
+	int sub_standing_block_y = 0;				///< 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
 public:
 	/**
-* @brief 공격력 getter.
-* @return attack 공격력
-* @author challenjoy01
-*/
+	* @brief 객체가 살아있는 상태인지 구분하는 변수(1 - 살아있음, 0 - 죽어있음) getter.
+	* @return isAlive 객체가 살아있는 상태인지 구분하는 변수. 1 - 살아있음, 0 - 죽어있음
+	* @author challenjoy01
+	*/
+	int getIsAlive();
+	/**
+	* @brief 객체가 살아있는 상태인지 구분하는 변수(1 - 살아있음, 0 - 죽어있음) setter.
+	* @param[in] isAlive 객체가 살아있는 상태인지 구분하는 변수. 1 - 살아있음, 0 - 죽어있음
+	* @author challenjoy01
+	*/
+	void setIsAlive(int isAlive);
+
+	/**
+	* @brief 공격력 getter.
+	* @return attack 공격력
+	* @author challenjoy01
+	*/
 	int getAttack();
 	/**
 	* @brief 공격력 setter.
@@ -93,6 +110,18 @@ public:
 	* @author challenjoy01
 	*/
 	void setLookingDirection(int looking_direction);
+	/**
+	* @brief 걸쳐 있는 블록의 방향 getter.
+	* @return sub_standing_block_direction 걸쳐 있는 블록의 방향
+	* @author challenjoy01
+	*/
+	int getSubStandingBlockDirection();
+	/**
+	* @brief 걸쳐 있는 블록의 방향 setter.
+	* @param[in] sub_standing_block_direction 걸쳐 있는 블록의 방향
+	* @author challenjoy01
+	*/
+	void setSubStandingBlockDirection(int sub_standing_block_direction);
 
 	/**
 	* @brief 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표) getter.

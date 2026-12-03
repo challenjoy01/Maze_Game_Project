@@ -1,5 +1,11 @@
 #include "LivingEntity.h"
 
+
+int LivingEntity::getIsAlive() { return isAlive; }
+void LivingEntity::setIsAlive(int isAlive) { this->isAlive = isAlive; }
+
+
+
 int LivingEntity::getAttack() { return attack; }
 void LivingEntity::setAttack(int attack) { this->attack = attack; }
 
@@ -12,8 +18,13 @@ void LivingEntity::setDef(int def) { this->def = def; }
 float LivingEntity::getSpeed() { return speed; }
 void LivingEntity::setSpeed(float speed) { this->speed = speed; }
 
+
+
 int LivingEntity::getLookingDirection() { return looking_direction; }
 void LivingEntity::setLookingDirection(int looking_direction) { this->looking_direction = looking_direction; }
+
+int LivingEntity::getSubStandingBlockDirection() { return sub_standing_block_direction; }
+void LivingEntity::setSubStandingBlockDirection(int sub_standing_block_direction) { this->sub_standing_block_direction = sub_standing_block_direction; }
 
 int LivingEntity::getSubStandingBlockX() { return sub_standing_block_x; }
 void LivingEntity::setSubStandingBlockX(int sub_standing_block_x) { this->sub_standing_block_x = sub_standing_block_x; }
