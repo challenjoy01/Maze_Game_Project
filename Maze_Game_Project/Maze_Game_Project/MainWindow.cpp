@@ -37,7 +37,10 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_CREATE:
     {
         createAllChildWindows(hWnd);
+        setUpMainWindow(hWnd);
+        maze_block = game_obj.maze_block;
         //game_obj.setGameObjects();
+        previous_time = GetTickCount64();   /// 윈도우가 부팅한 시점부터 지난 시간을 저장
     }
     break;
     case WM_SIZE:
@@ -46,6 +49,14 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         status_window.resizeWindow(hWnd);
         resizeBitmap(hWnd, lParam);
         resizeUpdate(lParam);
+    }
+    break;
+    case WM_TIMER:
+    {
+        if (wParam == 1)
+        {
+            update();
+        }
     }
     break;
     case WM_COMMAND:
@@ -70,11 +81,13 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         PAINTSTRUCT ps;
         HDC hdc = BeginPaint(hWnd, &ps);
         // TODO: 여기에 hdc를 사용하는 그리기 코드를 추가합니다...
+        updateGameWindow(hdc);
         EndPaint(hWnd, &ps);
     }
     break;
     case WM_DESTROY:
     {
+        deleteGdiplusObject();
         deleteGraphics();
         PostQuitMessage(0);
     }
@@ -85,9 +98,173 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     return 0;
 }
 
+void MainWindow::drawMap(HDC bitmap_DC)
+{
+    int block_half_width = game_obj.getBlockHalfWidth();
+    int section = game_obj.getScreenSection();
+
+    for (int i_x = 0; i_x < MAZE_SIZE; i_x++)
+    {
+        for (int i_y = 0; i_y < MAZE_SIZE; i_y++)
+        {
+            int index = i_x * MAZE_SIZE + i_y;
+            
+            if (maze_block[index].getSection() == section)
+            {
+                int x = maze_block[index].getStandingBlockX() % VISIBLE_BLOCK_COLS;
+                int y = maze_block[index].getStandingBlockY() % VISIBLE_BLOCK_ROWS;
+                int type = maze_block[index].getBlockType();
+                // 그릴 때 RECT 구조체만 넘겨서 바로 채움
+                RECT rect = {
+                x * block_half_width * 2,
+                y * block_half_width * 2,
+                (x + 1) * block_half_width * 2,
+                (y + 1) * block_half_width * 2
+                };
+
+                if (type == BLOCK_TYPE_WALL)
+                {
+                    FillRect(bitmap_DC, &rect, wall_brush);
+                }
+                else if (type == BLOCK_TYPE_EMPTY)
+                {
+                    FillRect(bitmap_DC, &rect, road_brush);
+                }
+            }
+        }// for
+    }// for
+}
+
+void MainWindow::drawObject(HDC bitmap_DC)
+{
+    int block_half_width = game_obj.getBlockHalfWidth();
+    int section = game_obj.getScreenSection();
+    /// 이 섹션이 가로로 어느 정도 위치에 있는지 계산
+    int section_x = section % (MAZE_SIZE / VISIBLE_BLOCK_COLS);
+    /// 이 섹션이 세로로 어느 정도 위치에 있는지 계산
+    int section_y = section / (MAZE_SIZE / VISIBLE_BLOCK_COLS);
+
+    float x = 0;
+    float y = 0;
+    float start_x = 0;
+    float start_y = 0;
+    float width = 0;
+    float height = 0;
+    /// 플레이어, 적 그리기
+    for (int index = 0; index < game_obj.dynamic_object.size(); index++)
+    {
+        if (game_obj.dynamic_object[index]->getSection() == section)
+        {
+            /// logical position은 중심값이므로 - 0.5로 보정 해줘야 함
+            x = game_obj.dynamic_object[index]->getLogicalPositionX() - 0.5 - VISIBLE_BLOCK_COLS * section_x;
+            y = game_obj.dynamic_object[index]->getLogicalPositionY() - 0.5 - VISIBLE_BLOCK_ROWS * section_y;
+            start_x = x * (block_half_width * 2);
+            start_y = y * (block_half_width * 2);
+            width = block_half_width * 2;
+            height = block_half_width * 2;
+            
+            /// 0이면 플레이어
+            if (index == 0)
+            {
+                bitmap_graphics->FillEllipse(player_brush, start_x, start_y, width, height);
+            }
+            else
+            {
+                bitmap_graphics->FillEllipse(enemy_brush, start_x, start_y, width, height);
+            }
+        }
+    }
+
+    /// 아이템 그리기
+    for (int index = 0; index < game_obj.static_object.size(); index++)
+    {
+        if (game_obj.static_object[index]->getSection() == section)
+        {
+            x = game_obj.static_object[index]->getLogicalPositionX() - VISIBLE_BLOCK_COLS * section_x;
+            y = game_obj.static_object[index]->getLogicalPositionY() - VISIBLE_BLOCK_ROWS * section_y;
+            
+            start_x = x * (block_half_width * 2);
+            start_y = y * (block_half_width * 2);
+            width = block_half_width * 2;
+            height = block_half_width * 2;
+
+            bitmap_graphics->FillEllipse(item_brush, start_x, start_y, width, height);
+        }
+    }
+}
+
 void MainWindow::drawBitmap(HDC bitmap_DC)
 {
+    /// 화면 검은색으로 지우기
+    bitmap_graphics->Clear(Gdiplus::Color(255, 0, 0, 0));
 
+    drawMap(bitmap_DC);
+    drawObject(bitmap_DC);
+}
+
+void MainWindow::setUpMainWindow(HWND hWnd)
+{
+    player_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 0, 255));
+    enemy_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 255, 0, 0));
+    item_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 255, 0));
+    /// 60프레임 구현을 위한 타이머
+    SetTimer(hWnd, 1, 16, NULL);
+}
+
+void MainWindow::deleteGdiplusObject()
+{
+    if (player_brush != nullptr)
+    {
+        delete player_brush;
+        player_brush = nullptr;
+    }
+    if (enemy_brush != nullptr)
+    {
+        delete enemy_brush;
+        enemy_brush = nullptr;
+    }
+    if (item_brush != nullptr)
+    {
+        delete item_brush;
+        item_brush = nullptr;
+    }
+}
+
+void MainWindow::updateData()
+{
+    /// 윈도우가 부팅한 시점부터 지난 시간을 현재 시간 변수에 저장
+    current_time = GetTickCount64();   
+    float delta_time = (current_time - previous_time) / 1000.0f;
+
+    /// 플레이어 움직임 처리
+    game_obj.movePlayer(delta_time);
+    
+
+    /// 적 움직임 처리
+
+    /// 플레이어, 적, 아이템 간의 충돌 이벤트 처리
+
+    /// 이동 및 이벤트 처리 후 각 객체들의 상태 변수들 갱신
+
+    /// 현재 시간을 과거 시간 변수에 저장
+    previous_time = current_time;
+}
+
+void MainWindow::updateWindow()
+{
+    /// 모든 창 다시 그리기
+    InvalidateRect(this->getWindowHandle(), NULL, FALSE);
+    UpdateWindow(this->getWindowHandle());
+    InvalidateRect(map_window.getWindowHandle(), NULL, FALSE);
+    UpdateWindow(map_window.getWindowHandle());
+    InvalidateRect(status_window.getWindowHandle(), NULL, FALSE);
+    UpdateWindow(status_window.getWindowHandle());
+}
+
+void MainWindow::update()
+{
+    updateData();
+    updateWindow();
 }
 
 MainWindow::MainWindow()
@@ -95,6 +272,11 @@ MainWindow::MainWindow()
 
 }
 
+MainWindow::~MainWindow()
+{
+    DeleteObject(wall_brush);
+    DeleteObject(road_brush);
+}
 
 ATOM MainWindow::RegisterWindowClass()
 {
@@ -138,6 +320,7 @@ void MainWindow::createAllChildWindows(HWND hWnd)
 {
     map_window.resizeWindow(hWnd);
     status_window.resizeWindow(hWnd);
+    status_window_height = status_window.getWindowHeight();
     map_window.createNewWindow(hWnd);
     status_window.createNewWindow(hWnd);
 }
