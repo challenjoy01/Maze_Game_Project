@@ -141,6 +141,8 @@ void MapWindow::drawObject(HDC bitmap_DC)
 
 void MapWindow::drawBitmap(HDC bitmap_DC)
 {
+    /// 화면 하얀색으로 지우기
+    bitmap_graphics->Clear(Gdiplus::Color(255, 255, 255, 255));
     drawMap(bitmap_DC);
     drawObject(bitmap_DC);
 }
@@ -186,9 +188,6 @@ MapWindow::~MapWindow()
 {
     DeleteObject(wall_brush);
     DeleteObject(road_brush);
-    DeleteObject(player_brush);
-    DeleteObject(enemy_brush);
-    DeleteObject(item_brush);
 }
 
 void MapWindow::resizeWindow(HWND hWnd)

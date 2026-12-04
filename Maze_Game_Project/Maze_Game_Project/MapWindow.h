@@ -32,8 +32,8 @@ private:
 	Gdiplus::SolidBrush* enemy_brush = nullptr; ///< 적 그리기용 브러시
 	Gdiplus::SolidBrush* item_brush = nullptr; ///< 아이템 그리기용 브러시
 	
-	GameObject* game_obj = nullptr;
-	Block* maze_block = nullptr;
+	GameObject* game_obj = nullptr;		///< 메인 윈도우에서 선언한 게임 오브젝트 객체의 포인터
+	Block* maze_block = nullptr;		///< 메인 윈도우에서 선언한 미로 배열을 받아 저장하는 포인터
 protected:
 	/**
 	* @brief 이 클래스 창의 메시지 처리기
