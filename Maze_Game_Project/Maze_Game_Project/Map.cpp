@@ -379,3 +379,13 @@ Block* Map::getMazeBlock()
 {
 	return &maze_block[0][0];
 }
+
+BlockPosition* Map::getMazeRoad()
+{
+	return maze_road;
+}
+
+int Map::getRoadCount()
+{
+	return road_count;
+}

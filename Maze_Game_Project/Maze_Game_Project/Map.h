@@ -9,7 +9,7 @@
 #define DEFAULT_NEXT_DIRECTION_RATE_FRONT 80 ///< 다음 칸이 앞쪽 칸일 기본 확률
 #define MIN_NEXT_DIRECTION_RATE_FRONT 10 ///< 다음 칸이 앞쪽 칸일 최소 확률
 #define DROP_NEXT_DIRECTION_RATE_FRONT 10 ///< 연속으로 앞으로 이동했을 때 감소시킬 앞 칸으로 이동할 확률
-#define MAZE_ROAD_COUNT 600 ///< 미로의 길 칸 개수
+#define MAZE_ROAD_COUNT 450 ///< 미로의 길 칸 개수
 
 
 
@@ -98,5 +98,7 @@ public:
 	*/
 	void setSurroundingNeighborTypes(int standing_block_x, int standing_block_y, int type);
 	Block* getMazeBlock();
+	BlockPosition* getMazeRoad();
+	int getRoadCount();
 };
 
