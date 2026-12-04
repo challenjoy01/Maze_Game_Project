@@ -37,7 +37,7 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_CREATE:
     {
         createAllChildWindows(hWnd);
-        game_obj. map.makeMaze();
+        //game_obj.setGameObjects();
     }
     break;
     case WM_SIZE:
@@ -45,6 +45,7 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         map_window.resizeWindow(hWnd);
         status_window.resizeWindow(hWnd);
         resizeBitmap(hWnd, lParam);
+        resizeUpdate(lParam);
     }
     break;
     case WM_COMMAND:
@@ -73,7 +74,10 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     }
     break;
     case WM_DESTROY:
+    {
+        deleteGraphics();
         PostQuitMessage(0);
+    }
         break;
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);
@@ -151,4 +155,12 @@ void MainWindow::setup(WCHAR* szWindowClass, WCHAR* szTitle, HINSTANCE hInst)
     this->szTitle = szTitle;
 }
 
+
+void MainWindow::resizeUpdate(LPARAM lParam)
+{
+    client_width = LOWORD(lParam);
+    client_height = HIWORD(lParam);
+
+    game_obj.resizeUpdate(lParam);
+}
 

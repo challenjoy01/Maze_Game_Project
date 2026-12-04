@@ -88,5 +88,12 @@ public:
 	* @author challenjoy01
 	*/
 	void setup(WCHAR* szWindowClass, WCHAR* szTitle, HINSTANCE hInst);
+	/**
+	* @brief 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다
+	* @details 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다.
+	* @param[in] lParam WM_SIZE에서의 lParam == 창 크기 정보
+	* @author challenjoy01
+	*/
+	void resizeUpdate(LPARAM lParam);
 };
 

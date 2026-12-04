@@ -60,9 +60,6 @@
     <ClInclude Include="Player.h">
       <Filter>GameObjects</Filter>
     </ClInclude>
-    <ClInclude Include="Direction.h">
-      <Filter>GameObjects</Filter>
-    </ClInclude>
     <ClInclude Include="Entity.h">
       <Filter>GameObjects</Filter>
     </ClInclude>
@@ -70,6 +67,18 @@
       <Filter>GameObjects</Filter>
     </ClInclude>
     <ClInclude Include="Block.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="Direction.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="GameItem.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="LivingEntity.h">
       <Filter>GameObjects</Filter>
     </ClInclude>
   </ItemGroup>
@@ -111,6 +120,15 @@
       <Filter>GameObjects</Filter>
     </ClCompile>
     <ClCompile Include="Player.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="GameItem.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="LivingEntity.cpp">
       <Filter>GameObjects</Filter>
     </ClCompile>
   </ItemGroup>
