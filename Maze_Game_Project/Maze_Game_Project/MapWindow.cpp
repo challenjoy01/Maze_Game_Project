@@ -14,7 +14,7 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     {
     case WM_CREATE:
     {
-
+        setUpMapWindow();
     }
     break;
     case WM_SIZE:
@@ -51,6 +51,10 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     break;
     case WM_DESTROY:
         //PostQuitMessage(0);
+    {
+        deleteGdiplusObject();
+        deleteGraphics();
+    }
         break;
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);
@@ -58,7 +62,9 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     return 0;
 }
 
-void MapWindow::drawBitmap(HDC bitmap_DC)
+
+
+void MapWindow::drawMap(HDC bitmap_DC)
 {
     for (int i_x = 0; i_x < MAZE_SIZE; i_x++)
     {
@@ -68,26 +74,21 @@ void MapWindow::drawBitmap(HDC bitmap_DC)
             int x = maze_block[index].getStandingBlockX();
             int y = maze_block[index].getStandingBlockY();
             int type = maze_block[index].getBlockType();
+            // 그릴 때 RECT 구조체만 넘겨서 바로 채움
+            RECT rect = {
+            (x * client_width) / MAZE_SIZE,
+            (y * client_width) / MAZE_SIZE,
+            ((x + 1) * client_width) / MAZE_SIZE,
+            ((y + 1) * client_width) / MAZE_SIZE
+            };
+
             if (type == BLOCK_TYPE_WALL)
             {
-                // 그릴 때 RECT 구조체만 넘겨서 바로 채움
-                RECT rect = {
-                (x * client_width) / MAZE_SIZE,
-                (y * client_width) / MAZE_SIZE,
-                ((x + 1) * client_width) / MAZE_SIZE,
-                ((y + 1) * client_width) / MAZE_SIZE
-                };
-                FillRect(bitmap_DC, &rect, wallBrush);
+                FillRect(bitmap_DC, &rect, wall_brush);
             }
             else if (type == BLOCK_TYPE_EMPTY)
             {
-                RECT rect = {
-                (x * client_width) / MAZE_SIZE,
-                (y * client_width) / MAZE_SIZE,
-                ((x + 1) * client_width) / MAZE_SIZE,
-                ((y + 1) * client_width) / MAZE_SIZE
-                };
-                FillRect(bitmap_DC, &rect, roadBrush);
+                FillRect(bitmap_DC, &rect, road_brush);
             }
         }// for
     }// for
@@ -109,9 +110,67 @@ void MapWindow::drawBitmap(HDC bitmap_DC)
     //RECT rect = { map.testx * width, map.testy * width, map.testx * width + width, map.testy * width + width };
     //FillRect(hdc, &rect, redBrush);
     //DeleteObject(redBrush);
-    DeleteObject(wallBrush);
-    DeleteObject(roadBrush);
 }
+
+void MapWindow::drawObject(HDC bitmap_DC)
+{
+    int x = 0;
+    int y = 0;
+    for (int index = 0; index < game_obj->dynamic_object.size(); index++)
+    {
+        x = game_obj->dynamic_object[index]->getStandingBlockX();
+        y = game_obj->dynamic_object[index]->getStandingBlockY();
+        // 그릴 때 RECT 구조체만 넘겨서 바로 채움
+        Gdiplus::Rect rect = {
+        (x * client_width) / MAZE_SIZE,
+        (y * client_width) / MAZE_SIZE,
+        (((x + 1) * client_width) - (x * client_width)) / MAZE_SIZE,
+        (((y + 1) * client_width) - (y * client_width)) / MAZE_SIZE
+        };
+
+        if (index == 0)
+        {
+            bitmap_graphics->FillEllipse(player_brush, rect);
+        }
+        else
+        {
+            bitmap_graphics->FillEllipse(enemy_brush, rect);
+        }   
+    }
+}
+
+void MapWindow::drawBitmap(HDC bitmap_DC)
+{
+    drawMap(bitmap_DC);
+    drawObject(bitmap_DC);
+}
+
+void MapWindow::setUpMapWindow()
+{
+    player_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 0, 255));
+    enemy_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 255, 0, 0));
+    item_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 255, 0));
+}
+
+void MapWindow::deleteGdiplusObject()
+{
+    if (player_brush != nullptr)
+    {
+        delete player_brush;
+        player_brush = nullptr;
+    }
+    if (enemy_brush != nullptr)
+    {
+        delete enemy_brush;
+        enemy_brush = nullptr;
+    }
+    if (item_brush != nullptr)
+    {
+        delete item_brush;
+        item_brush = nullptr;
+    }
+}
+
 
 MapWindow::MapWindow(GameObject* game_obj)
 {
@@ -125,8 +184,11 @@ MapWindow::MapWindow(GameObject* game_obj)
 
 MapWindow::~MapWindow()
 {
-    DeleteObject(wallBrush);
-    DeleteObject(roadBrush);
+    DeleteObject(wall_brush);
+    DeleteObject(road_brush);
+    DeleteObject(player_brush);
+    DeleteObject(enemy_brush);
+    DeleteObject(item_brush);
 }
 
 void MapWindow::resizeWindow(HWND hWnd)

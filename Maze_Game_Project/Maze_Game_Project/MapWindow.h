@@ -26,8 +26,12 @@ private:
 	float window_margin_ratio = 0.05; ///< 이 창과 부모 창 가장자리 사이의 여백 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
 
 	//------------------------------------미로 그리기 관련 변수-----------------------------//
-	HBRUSH wallBrush = CreateSolidBrush(RGB(50, 50, 50));
-	HBRUSH roadBrush = CreateSolidBrush(RGB(255, 255, 255));
+	HBRUSH wall_brush = CreateSolidBrush(RGB(50, 50, 50));		///< 벽 그리기용 브러시
+	HBRUSH road_brush = CreateSolidBrush(RGB(255, 255, 255));	///< 길 그리기용 브러시		
+	Gdiplus::SolidBrush* player_brush = nullptr; ///< 플레이어 그리기용 브러시
+	Gdiplus::SolidBrush* enemy_brush = nullptr; ///< 적 그리기용 브러시
+	Gdiplus::SolidBrush* item_brush = nullptr; ///< 아이템 그리기용 브러시
+	
 	GameObject* game_obj = nullptr;
 	Block* maze_block = nullptr;
 protected:
@@ -42,11 +46,35 @@ protected:
 	*/
 	LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 	/**
+	* @brief 맵을 백버퍼 비트맵에 그리는 함수.
+	* @details 맵을 백버퍼 비트맵에 그리는 함수.
+	* @author challenjoy01
+	*/
+	void drawMap(HDC bitmap_DC);
+	/**
+	* @brief 오브젝트들을 백버퍼 비트맵에 그리는 함수.
+	* @details 오브젝트들을 백버퍼 비트맵에 그리는 함수.
+	* @author challenjoy01
+	*/
+	void drawObject(HDC bitmap_DC);
+	/**
 	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
 	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수.
 	* @author challenjoy01
 	*/
 	void drawBitmap(HDC bitmap_DC);
+	/**
+	* @brief MapWindow 초기 설정 함수.
+	* @details MapWindow 초기 설정 함수.
+	* @author challenjoy01
+	*/
+	void setUpMapWindow();
+	/**
+	* @brief 사용한 Gdiplus 요소들을 삭제하는 함수.
+	* @details 사용한 Gdiplus 요소들을 삭제하는 함수. GdiplusShutdown() 실행 전에 Gdiplus를 정리하기 위해 사용한다.
+	* @author challenjoy01
+	*/
+	void deleteGdiplusObject();
 public:
 	/**
 	* @brief 이 객체의 생성자
