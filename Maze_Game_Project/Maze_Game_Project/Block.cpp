@@ -32,6 +32,9 @@ void Block::setBlock(int standing_block_x, int standing_block_y)
 		// y가 MAZE_SIZE - 1일 경우 아래쪽 Type을 맵 밖으로 저장
 		neighbor_type.down = BLOCK_TYPE_END_OF_MAP;
 	}
+
+	/// 어느 구역에 있는지 저장
+	setSection();
 }
 
 
