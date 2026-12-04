@@ -22,8 +22,8 @@ protected:
 	float logical_position_y = 0;		///< 중심의 논리적 y 위치
 	int standing_block_x = 0;			///< 현재 위치한 블록 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
 	int standing_block_y = 0;			///< 현재 위치한 블록 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
-	float physical_position_x = 0;		///< 중심의 물리적 x 위치(화면상 x좌표) 화면 밖일 경우 -999
-	float physical_position_y = 0;		///< 중심의 물리적 y 위치(화면상 y좌표) 화면 밖일 경우 -999
+	float physical_position_x = 0;		///< 중심의 물리적 x 위치(화면상 x좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
+	float physical_position_y = 0;		///< 중심의 물리적 y 위치(화면상 y좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
 
 	int section = 0; ///< 이 객체가 현재 위치한 구역. 맵을 (화면에 보이는 크기) * section으로 나눈 구역 중 어디에 위치해 있는지 나타내는 변수
 public:
@@ -111,5 +111,20 @@ public:
 	* @author challenjoy01
 	*/
 	void setSection();
+	/**
+	* @brief 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다
+	* @details 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다.
+	* @param[in] block_half_width 블록의 한 변 길이의 반
+	* @author challenjoy01
+	*/
+	virtual void resizeUpdate(int block_half_width);
+	/**
+	* @brief 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다
+	* @details 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다.
+	* @param[in] block_half_width 블록의 한 변 길이의 반
+	* @param[in] screen_section 현재 화면에 나오는 맵 구역
+	* @author challenjoy01
+	*/
+	virtual void resizeUpdate(int block_half_width, int screen_section);
 };
 
