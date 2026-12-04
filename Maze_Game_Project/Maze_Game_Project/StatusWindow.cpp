@@ -47,7 +47,9 @@ LRESULT StatusWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPa
     }
     break;
     case WM_DESTROY:
-        PostQuitMessage(0);
+    {
+        deleteGraphics();
+    }
         break;
     default:
         return DefWindowProc(hWnd, message, wParam, lParam);

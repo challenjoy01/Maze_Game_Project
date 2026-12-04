@@ -1,6 +1,8 @@
 #pragma once
 #include <Windows.h>
-
+#include <unknwn.h>			// framework.h 내부 #define WIN32_LEAN_AND_MEAN로 인해 gdiplus에 필요한 몇몇 헤더들이 제외되어 직접 넣음 
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
 
 /**
 * @file
@@ -36,6 +38,7 @@ protected:
 	HDC bitmap_DC = nullptr;		///< 비트맵에 그리기 위한 HDC
 	HBITMAP back_bitmap = nullptr;	///< 백버퍼 비트맵
 	HBITMAP old_bitmap = nullptr;	///< 사용할 비트맵과 교환된 bitmap_DC의 기본 비트맵을 보관하기 위한 비트맵
+	Gdiplus::Graphics* bitmap_graphics = nullptr; ///< 비트맵에서 사용할 graphics 포인터
 
 	/**
 	* @brief 이 프로세스에서 발생하는 메시지를 받을 최상위 WndProc. 여기서 메시지가 발생한 WndProc로 메시지를 전달한다. 모든 RegisterClass에는 이 함수를 등록한다.
@@ -116,6 +119,12 @@ public:
 	* @author challenjoy01
 	*/
 	void deleteBitmap();
+	/**
+	* @brief 이 창에서 사용한 graphics를 삭제하는 함수. 반드시 사용한 창의 WM_DESTROY에서 실행시켜야 합니다.
+	* @details 이 창에서 사용한 graphics를 삭제하는 함수. 반드시 사용한 창의 WM_DESTROY에서 실행시켜야 합니다.
+	* @author challenjoy01
+	*/
+	void deleteGraphics();
 	/**
 	* @brief 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수. 자식 창에서 오버라이딩 해야합니다.
 	* @details 창에 그려야 할 내용들을 백버퍼 비트맵에 그리는 함수. 자식 창에서 오버라이딩 해야합니다.

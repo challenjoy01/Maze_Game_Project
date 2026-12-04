@@ -144,6 +144,10 @@ void BaseWindow::resizeBitmap(HWND hWnd, LPARAM lParam)
     /// bitmap_DC가 가지고 있던 기본 비트맵을 back_bitmap과 교환한 후 보관
     old_bitmap = (HBITMAP)SelectObject(bitmap_DC, back_bitmap);
 
+    /// 비트맵 DC로 graphics 생성, 안티엘리어싱 적용
+    bitmap_graphics = new Gdiplus::Graphics(bitmap_DC);
+    bitmap_graphics->SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+
     ReleaseDC(hWnd, hdc);
 }
 
@@ -166,6 +170,19 @@ void BaseWindow::deleteBitmap()
     /// 백버퍼 HDC 삭제
     DeleteDC(bitmap_DC);
     bitmap_DC = nullptr;
+}
+
+void BaseWindow::deleteGraphics()
+{
+    /// graphics가 존재하지 않을 경우 return
+    if (bitmap_graphics == nullptr)
+    {
+        return;
+    }
+
+    ///graphics 제거
+    delete bitmap_graphics;
+    bitmap_graphics = nullptr;
 }
 
 void BaseWindow::updateGameWindow(HDC hdc)
