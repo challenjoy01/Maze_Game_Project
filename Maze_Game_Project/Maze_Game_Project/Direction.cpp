@@ -33,6 +33,7 @@ int Direction::getFrontByLooking(int looking_direction)
 			return -1;
 		}
 	}// switch
+	return -1;
 }
 
 int Direction::getRightByLooking(int looking_direction)
@@ -61,6 +62,7 @@ int Direction::getRightByLooking(int looking_direction)
 			return -1;
 		}
 	}// switch
+	return -1;
 }
 
 int Direction::getBackByLooking(int looking_direction)
@@ -89,6 +91,7 @@ int Direction::getBackByLooking(int looking_direction)
 			return -1;
 		}
 	}// switch
+	return -1;
 }
 
 int Direction::getLeftByLooking(int looking_direction)
@@ -117,6 +120,7 @@ int Direction::getLeftByLooking(int looking_direction)
 			return -1;
 		}
 	}// switch
+	return -1;
 }
 
 int Direction::getDirectionByLooking(int looking_direction, int next_direction)
@@ -144,6 +148,7 @@ int Direction::getDirectionByLooking(int looking_direction, int next_direction)
 			return -1;
 		}
 	}
+	return -1;
 }
 
 int Direction::getLookingByDirection(int real_direction, int looking_direction)
@@ -192,4 +197,5 @@ int Direction::getLookingByDirection(int real_direction, int looking_direction)
 			}
 		}
 	}
+	return -1;
 }

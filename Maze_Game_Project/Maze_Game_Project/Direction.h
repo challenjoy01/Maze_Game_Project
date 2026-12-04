@@ -35,7 +35,7 @@ public:
 	*/
 	static int getDirectionByLooking(int looking_direction, int next_direction);
 	/**
-	* @brief 화면 기준 어느 방향이 보고 있는 방향기준 어느 방향인지 반환하는 함수.
+	* @brief 화면상 특정 방향이 보고 있는 방향기준 어느 방향인지 반환하는 함수.
 	* @param[in] real_direction 화면 기준 방향
 	* @param[in] looking_direction 보고 있는 방향
 	* @return 화면상 방향이 보고 있는 방향 기준 어느 방향인지
