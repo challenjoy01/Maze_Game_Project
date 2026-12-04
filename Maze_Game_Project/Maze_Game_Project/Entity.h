@@ -18,12 +18,12 @@ class Entity
 private:
 protected:
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
-	float logical_position_x = 0;		///< 중심의 논리적 x 위치
-	float logical_position_y = 0;		///< 중심의 논리적 y 위치
+	float logical_position_x = 0;		///< 중심의 논리적 x 위치(블록 단위 위치)
+	float logical_position_y = 0;		///< 중심의 논리적 y 위치(블록 단위 위치)
 	int standing_block_x = 0;			///< 현재 위치한 블록 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
 	int standing_block_y = 0;			///< 현재 위치한 블록 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
-	float physical_position_x = 0;		///< 중심의 물리적 x 위치(화면상 x좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
-	float physical_position_y = 0;		///< 중심의 물리적 y 위치(화면상 y좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
+	float physical_position_x = 0;		///< 중심의 물리적 x 위치(화면상 x px좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
+	float physical_position_y = 0;		///< 중심의 물리적 y 위치(화면상 y px좌표) 화면 밖일 경우 -999(고정 위치 객체는 실제 물리적 위치여도 괜찮을듯)
 
 	int section = 0; ///< 이 객체가 현재 위치한 구역. 맵을 (화면에 보이는 크기) * section으로 나눈 구역 중 어디에 위치해 있는지 나타내는 변수
 public:
