@@ -14,7 +14,15 @@ void LivingEntity::setHp(int hp)
 {
 	/// 최대 hp를 넘지 않도록 제한
 	/// 0이하로 떨어지지 않도록 제한
-	if (hp <= max_hp && hp >= 0)
+	if (hp > max_hp)
+	{
+		this->hp = max_hp;
+	}
+	else if (hp < 0)
+	{
+		this->hp = 0;
+	}
+	else
 	{
 		this->hp = hp;
 	}
