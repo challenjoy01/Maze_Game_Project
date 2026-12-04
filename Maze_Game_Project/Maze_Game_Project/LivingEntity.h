@@ -26,8 +26,8 @@ protected:
 	int max_hp = 0;					///< 최대 체력
 	int hp = 0;						///< 현재 체력
 	int def = 0;					///< 방어력
-	float speed_block_ratio = 0;	///< 블록 대비 속도 비율(프레임당 움직이는 거리가 블럭의 변 길이에 비해 몇 퍼센트일지)
-	float speed = 0;				///< 속도(실제로 프레임당 움직이는 거리 = 블록 변 길이의 반 * speed_block_ratio)
+	float speed_block_ratio = 0;	///< 블록 대비 속도 비율(프레임당 움직이는 거리가 블럭의 변 길이에 비해 몇 퍼센트일지) 이거 이제 안씀
+	float speed = 0;				///< 속도(실제로 프레임당 움직이는 거리 = 블록 변 길이 * speed)
 
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
 	int looking_direction = DOWN;					///< 이 객체가 보고 있는 방향

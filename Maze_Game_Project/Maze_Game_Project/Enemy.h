@@ -17,7 +17,7 @@ class Enemy : public LivingEntity
 {
 private:
 	int enemy_id = 0;			///< 적 ID
-	wchar_t enemy_name[30];		///< 적 이름
+	//wchar_t enemy_name[30];		///< 적 이름
 protected:
 public:
 	/**
@@ -29,14 +29,5 @@ public:
 	* @author challenjoy01
 	*/
 	Enemy(int standing_block_x, int standing_block_y, int enemy_id);
-	/**
-	* @brief 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다
-	* @details 창 크기 변화 시 실행해야 하는 함수. 창 크기와 관련된 변수들의 초기화와 재설정을 맡는다.
-	* position 변수들과 speed 변수를 초기화, 재설정한다.
-	* @param[in] block_half_width 블록의 한 변 길이의 반
-	* @param[in] screen_section 현재 화면에 나오는 맵 구역
-	* @author challenjoy01
-	*/
-	void resizeUpdate(int block_half_width, int screen_section);
 };
 

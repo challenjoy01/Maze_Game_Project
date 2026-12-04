@@ -67,5 +67,11 @@ public:
 	* @author challenjoy01
 	*/
 	void resizeUpdate(LPARAM lParam);
+	/**
+	* @brief 블럭 한 변 길이의 반을 반환하는 함수
+	* @details 블럭 한 변 길이의 반을 반환하는 함수
+	* @author challenjoy01
+	*/
+	int getBlockHalfWidth();
 };
 

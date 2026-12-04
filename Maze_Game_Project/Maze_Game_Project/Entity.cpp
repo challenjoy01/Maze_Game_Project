@@ -36,6 +36,3 @@ void Entity::setSection()
 	int section_y_value = standing_block_y / VISIBLE_BLOCK_ROWS;
 	section = (MAZE_SIZE / VISIBLE_BLOCK_COLS) * section_y_value + section_x_value;
 }
-
-void Entity::resizeUpdate(int block_half_width) {}
-void Entity::resizeUpdate(int block_half_width, int screen_section) {}

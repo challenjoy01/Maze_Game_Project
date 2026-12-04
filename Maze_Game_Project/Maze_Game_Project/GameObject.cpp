@@ -126,13 +126,13 @@ void GameObject::resizeUpdate(LPARAM lParam)
 		block_half_width = client_width / VISIBLE_BLOCK_COLS / 2;
 	}
 
-	/// 각종 객체 재조정
-	player->resizeUpdate(block_half_width);
+	/// 각종 객체 재조정 - 이제 안쓰는데 혹시 몰라서
+	/*player->resizeUpdate(block_half_width);
 	for (int index = 1; index < dynamic_object.size(); index++)
 	{
 		Enemy* enemy_to_resize = static_cast<Enemy*>(dynamic_object[index]);
 		enemy_to_resize->resizeUpdate(block_half_width, screen_section);
-	}
+	}*/
 }
 
 

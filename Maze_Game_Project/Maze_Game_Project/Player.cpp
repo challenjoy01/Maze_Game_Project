@@ -9,6 +9,11 @@ Player::Player(int standing_block_x, int standing_block_y)
 	this->sub_standing_block_x = standing_block_x;
 	this->sub_standing_block_y = standing_block_y;
 
+	/// 현재 논리적 위치 세팅
+	this->logical_position_x = standing_block_x + 0.5f;
+	this->logical_position_y = standing_block_y + 0.5f;
+
+
 	/// section 초기화
 	setSection();
 
@@ -17,21 +22,5 @@ Player::Player(int standing_block_x, int standing_block_y)
 	max_hp = 100;
 	hp = max_hp;
 	def = 0;
-	speed_block_ratio = 0.032f; /// 0.32면 대략 프레임당 1칸 정도 0.16 * 블록 변 길이 하면 초당 1칸 정도임
-}
-
-void Player::resizeUpdate(int block_half_width)
-{
-	/// 현재 논리적 위치 세팅
-	/// 중심 위치 = 블록의 변 길이의 반(== 내접한 원의 반지름) * (블록 위치 * 2 + 1)
-	this->logical_position_x = block_half_width * (standing_block_x * 2 + 1);
-	this->logical_position_y = block_half_width * (standing_block_y * 2 + 1);
-
-	/// 현재 물리적 위치 세팅
-	/// 중심 위치 = 블록의 변 길이의 반(== 내접한 원의 반지름) * ((블록 위치 % (화면에 표시되는 블록 개수)) * 2 + 1)
-	this->physical_position_x = block_half_width * ((standing_block_x % VISIBLE_BLOCK_COLS) * 2 + 1);
-	this->physical_position_y = block_half_width * ((standing_block_y % VISIBLE_BLOCK_ROWS) * 2 + 1);
-
-	/// 스피드 세팅
-	speed = speed_block_ratio * block_half_width;
+	speed = 0.016f; /// 0.016면 대략 프레임당 1칸 정도 0.016 * 블록 변 길이 하면 초당 1칸 정도임
 }
