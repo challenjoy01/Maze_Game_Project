@@ -19,7 +19,8 @@
 class StatusWindow : public BaseWindow
 {
 private:
-	float window_height_ratio = 0.1; ///< 이 창의 높이(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
+	float window_height_ratio = 0.1f; ///< 이 창의 높이 비율(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
+	int window_height = 0; ///< 이 창의 높이
 protected:
 	/**
 	* @brief 이 클래스 창의 메시지 처리기
@@ -55,5 +56,12 @@ public:
 	* @author challenjoy01
 	*/
 	void resizeWindow(HWND hWnd);
+	/**
+	* @brief 이 창의 높이를 반환하는 함수
+	* @details 이 창의 높이를 반환하는 함수
+	* @retunrn window_height 이 창의 높이
+	* @author challenjoy01
+	*/
+	int getWindowHeight();
 };
 

@@ -85,7 +85,13 @@ void StatusWindow::resizeWindow(HWND hWnd)
 	window_rect.right = temp_rect.right;
 	window_rect.bottom = temp_rect.bottom;
 
+    window_height = window_rect.bottom - window_rect.top;
     /// 구한 위치, 크기를 이용해 창 재조정
     MoveWindow(my_hWnd, window_rect.left, window_rect.top, window_rect.right - window_rect.left, window_rect.bottom - window_rect.top, TRUE);
     //InvalidateRect(my_hWnd, NULL, FALSE);
+}
+
+int StatusWindow::getWindowHeight()
+{
+    return window_height;
 }
