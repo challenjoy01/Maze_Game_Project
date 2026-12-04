@@ -114,6 +114,8 @@ void GameObject::resizeUpdate(LPARAM lParam)
 {
 	int client_width = LOWORD(lParam);
 	int client_height = HIWORD(lParam);
+	/// 하단 창이 차지하는 비율을 빼고 높이를 계산
+	client_height = client_height * (1 - 0.1f);
 
 	/// 블록 크기 재조정
 	/// 가로 / 칸수의 길이가 세로 / 칸수의 길이보다 크거나 같을 경우
@@ -135,6 +137,14 @@ void GameObject::resizeUpdate(LPARAM lParam)
 	}*/
 }
 
+int GameObject::getBlockHalfWidth()
+{
+	return block_half_width;
+}
 
 
+int GameObject::getScreenSection()
+{
+	return screen_section;
+}
 
