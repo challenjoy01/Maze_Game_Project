@@ -11,7 +11,7 @@ void Entity::setLogicalPositionY(float logical_position_y) { this->logical_posit
 int Entity::getStandingBlockX() { return standing_block_x; }
 void Entity::setStandingBlockX(int standing_block_x) { this->standing_block_x = standing_block_x; }
 
-int Entity::getStandingBlockY() { return standing_block_x; }
+int Entity::getStandingBlockY() { return standing_block_y; }
 void Entity::setStandingBlockY(int standing_block_y) { this->standing_block_y = standing_block_y; }
 
 
