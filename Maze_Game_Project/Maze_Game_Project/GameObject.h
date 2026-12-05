@@ -2,6 +2,10 @@
 #include <vector>
 #include <stdlib.h>
 #include <time.h>
+#include <unknwn.h>			// framework.h 내부 #define WIN32_LEAN_AND_MEAN로 인해 gdiplus에 필요한 몇몇 헤더들이 제외되어 직접 넣음 
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
+#include <cmath> /// 절댓값 함수 때문에 넣음
 
 #include "Map.h"
 #include "Player.h"
@@ -81,5 +85,27 @@ public:
 	* @author challenjoy01
 	*/
 	int getScreenSection();
+	/**
+	* @brief 플레이어가 특정 방향으로 움직일 수 있는지 검사하는 함수
+	* @details 플레이어가 특정 방향으로 움직일 수 있는지 검사하는 함수
+	* @param[in] move_x x좌표를 움직일 정도
+	* @param[in] move_y y좌표를 움직일 정도
+	* @retunrn can_move 움직일 수 있는지 여부. 1 - 가능, 나머지 - 불가
+	* @author challenjoy01
+	*/
+	int canMovePlayer(float move_x, float move_y);
+	/**
+	* @brief 플레이어 움직임을 맡는 함수
+	* @details 플레이어 움직임을 맡는 함수
+	* @param[in] delta_time 저번 프레임으로부터의 경과 시간(단위 : 초)
+	* @author challenjoy01
+	*/
+	void movePlayer(float delta_time);
+	/**
+	* @brief 프레임마다 데이터를 업데이트하는 함수.
+	* @details 프레임마다 데이터를 업데이트하는 함수.
+	* @author challenjoy01
+	*/
+	void updateData();
 };
 

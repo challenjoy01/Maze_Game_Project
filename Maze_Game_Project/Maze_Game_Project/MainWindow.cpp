@@ -245,7 +245,7 @@ void MainWindow::updateData()
     /// 플레이어, 적, 아이템 간의 충돌 이벤트 처리
 
     /// 이동 및 이벤트 처리 후 각 객체들의 상태 변수들 갱신
-
+    game_obj.updateData();
     /// 현재 시간을 과거 시간 변수에 저장
     previous_time = current_time;
 }
