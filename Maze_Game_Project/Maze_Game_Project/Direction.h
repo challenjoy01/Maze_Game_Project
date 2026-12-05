@@ -6,6 +6,7 @@
 #define DOWN 2
 #define BACK 2
 #define LEFT 3
+#define CENTER 10
 
 /**
 * @file

@@ -31,7 +31,7 @@ protected:
 
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
 	int looking_direction = DOWN;					///< 이 객체가 보고 있는 방향
-	int sub_standing_block_direction = DOWN;	///< 걸쳐 있는 블록의 방향
+	int sub_standing_block_direction = CENTER;	///< 걸쳐 있는 블록의 방향
 	int sub_standing_block_x = 0;				///< 걸쳐 있는 블록의 중심의 논리적 x 위치(맵 블록 배열상 위치 x좌표)
 	int sub_standing_block_y = 0;				///< 걸쳐 있는 블록의 중심의 논리적 y 위치(맵 블록 배열상 위치 y좌표)
 public:
