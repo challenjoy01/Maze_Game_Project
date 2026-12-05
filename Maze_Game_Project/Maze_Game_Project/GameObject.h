@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <queue>
 #include <stdlib.h>
 #include <time.h>
 #include <unknwn.h>			// framework.h 내부 #define WIN32_LEAN_AND_MEAN로 인해 gdiplus에 필요한 몇몇 헤더들이 제외되어 직접 넣음 
@@ -17,6 +18,18 @@
 * @details 이 게임에서 사용할 객체들을 모아 놓고 관리하는 클래스를 구현한 헤더 파일.
 * @author challenjoy01
 */
+
+/**
+* @brief 블록이 플레이어와 얼마 만큼의 거리를 가졌는지 나타내는 구조체.
+* @details 블록이 플레이어와 얼마 만큼의 거리를 가졌는지 나타내는 구조체.
+* @author challenjoy01
+*/
+struct DistanceMapPoint
+{
+	int x = 0;
+	int y = 0;
+	int distance = -1; /// 플레이어와의 거리(벽이거나 거리 측정하지 않았을 경우 -1)
+};
 
 /**
 * @brief 이 게임에서 사용할 객체들을 모아 놓고 관리하는 클래스.
@@ -51,7 +64,10 @@ public:
 	std::vector<Entity*> static_object;
 	std::vector<LivingEntity*> dynamic_object;
 
-	Player* player = nullptr; ///< 플레이어 객체
+	Player* player = nullptr;	///< 플레이어 객체
+
+	DistanceMapPoint distance_map[MAZE_SIZE][MAZE_SIZE]; /// 플레이어로부터의 거리를 나타낸 맵
+
 	//-------------------------------화면 관련 변수들---------------------------------//
 	int screen_section = 0; ///< 화면에 보여질 구역 번호
 	int block_half_width = 0; ///< 화면에 보여질 블록의 한 변의 길이의 반
@@ -102,10 +118,23 @@ public:
 	*/
 	void movePlayer(float delta_time);
 	/**
+	* @brief 적 움직임을 맡는 함수
+	* @details 적 움직임을 맡는 함수
+	* @param[in] delta_time 저번 프레임으로부터의 경과 시간(단위 : 초)
+	* @author challenjoy01
+	*/
+	void moveEnemy(float delta_time);
+	/**
 	* @brief 프레임마다 데이터를 업데이트하는 함수.
 	* @details 프레임마다 데이터를 업데이트하는 함수.
 	* @author challenjoy01
 	*/
 	void updateData();
+	/**
+	* @brief 플레이어와의 거리를 나타내는 맵을 다시 만드는 함수. 플레이어의 블럭 이동, 블럭 파괴 시 실행해야 한다.
+	* @details 플레이어와의 거리를 나타내는 맵을 다시 만드는 함수. 플레이어의 블럭 이동, 블럭 파괴 시 실행해야 한다.
+	* @author challenjoy01
+	*/
+	void findDistance();
 };
 

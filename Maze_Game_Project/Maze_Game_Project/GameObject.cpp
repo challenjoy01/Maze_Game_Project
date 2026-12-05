@@ -9,6 +9,8 @@
 GameObject::GameObject()
 {
 	setGameObjects();
+	/// 거리 맵 생성
+	findDistance();
 }
 
 GameObject::~GameObject()
@@ -394,5 +396,264 @@ void GameObject::movePlayer(float delta_time)
 void GameObject::updateData()
 {
 	player->updateData();
+	for (int index = 0; index < dynamic_object.size(); index++)
+	{
+		static_cast<Enemy*>(dynamic_object[index])->updateData();
+	}
 	screen_section = player->getSection();
 }
+
+
+void GameObject::moveEnemy(float delta_time)
+{
+	/// 플레이어의 움직임이 끝났고, GameObject updateData가 실행되지 않은 상황을 가정한 조건문입니다.
+	/// 정확히는 플레이어는 움직였지만 player의 standing_block는 갱신되지 않은 상태입니다.
+	/// standing_block에 변화가 생겼을 경우 true
+	if (player->getStandingBlockX() != (int)player->getLogicalPositionX() ||
+		player->getStandingBlockY() != (int)player->getLogicalPositionY())
+	{
+		/// 거리 맵 재구성
+		findDistance();
+	}
+
+	for (int index = 1; index < dynamic_object.size(); index++)
+	{
+		/// 플레이어가 움직인 후, 플레이어가 움직인 위치를 목표로 움직입니다.
+
+		/// 적이 현재 서 있는 블록 저장
+		POINT enemy_standing;
+		enemy_standing.x = (int)dynamic_object[index]->getLogicalPositionX();
+		enemy_standing.y = (int)dynamic_object[index]->getLogicalPositionY();
+		
+		/// 움직일 방향
+		int move_direction = CENTER;
+
+		/// 플레이어와의 거리
+		int standing_distance_count = distance_map[enemy_standing.x][enemy_standing.y].distance;
+
+		/// 적이 서 있는 블록에서 어느 쪽으로 치우쳐져 있는지 판단
+		float diff_x = dynamic_object[index]->getLogicalPositionX() - (enemy_standing.x + 0.5f);
+		float diff_y = dynamic_object[index]->getLogicalPositionY() - (enemy_standing.y + 0.5f);
+		int direction_by_center = CENTER;
+		if (diff_x > 0)
+		{
+			direction_by_center = RIGHT;
+		}
+		else if (diff_x < 0)
+		{
+			direction_by_center = LEFT;
+		}
+
+		if (diff_y > 0)
+		{
+			direction_by_center = DOWN;
+		}
+		else if (diff_y < 0)
+		{
+			direction_by_center = UP;
+		}
+		
+
+		/// 정확히 중앙에 있을 때
+		if (direction_by_center == CENTER)
+		{
+			/// 각 방향을 순회하며 플레이어와 가까운 방향을 탐색
+			for (int direction = 0; direction < 4; direction++)
+			{
+				/// 지금 기준 direction 방향의 좌표 가져오기
+				POINT direction_point = Direction::getPointByDirection(enemy_standing, direction);
+
+				/// 가져온 좌표 방향이 더 가깝고, 비어 있는 길이 맞을 경우
+				if (standing_distance_count > distance_map[direction_point.x][direction_point.y].distance &&
+					distance_map[direction_point.x][direction_point.y].distance >= 0)
+				{
+					move_direction = direction;
+					break;
+				} // if
+			}
+		} // if
+		else
+		{
+			/// 블럭이 중앙이 아니라 치우쳐진 상태일 때
+
+			/// 치우쳐진 방향의 블럭 좌표 가져오기
+			POINT direction_point = Direction::getPointByDirection(enemy_standing, direction_by_center);
+
+			/// 만약 적이 다음 블럭으로 향하는 중이였다면(치우쳐진 방향 그대로 가면 되는 상황일 때)
+			if (standing_distance_count > distance_map[direction_point.x][direction_point.y].distance &&
+				distance_map[direction_point.x][direction_point.y].distance >= 0)
+			{
+				move_direction = direction_by_center;
+			} // if
+			else
+			{
+				/// 일단 중앙을 거쳐 가야 하는 상황일 때
+				move_direction = CENTER;
+			}
+		} // else
+		
+		/// 실제 움직이는 부분
+		/// 현재 좌표
+		float current_logical_x = dynamic_object[index]->getLogicalPositionX();
+		float current_logical_y = dynamic_object[index]->getLogicalPositionY();
+
+		/// 움직일 길이
+		float move_length = dynamic_object[index]->getSpeed() * delta_time;
+		
+		/// 움직여야 할 방향에 따라 다르게 움직임
+		switch (move_direction)
+		{
+			case CENTER:
+			{
+				/// 움직일 거리보다 중앙까지의 거리가 가깝고, 중앙까지의 거리가 0이 아닐 때
+				if (std::abs(diff_x) < move_length && diff_x != 0)
+				{
+					/// 중앙보다 오른쪽일 경우
+					if (diff_x > 0)
+					{
+						dynamic_object[index]->setLogicalPositionX(current_logical_x - std::abs(diff_x));
+					}
+					/// 중앙보다 왼쪽일 경우
+					else if (diff_x < 0)
+					{
+						dynamic_object[index]->setLogicalPositionX(current_logical_x + std::abs(diff_x));
+					}
+				}
+				else if (std::abs(diff_y) < move_length && diff_y != 0)
+				{
+					/// 중앙보다 아래쪽일 경우
+					if (diff_y > 0)
+					{
+						dynamic_object[index]->setLogicalPositionY(current_logical_y - std::abs(diff_y));
+					}
+					/// 중앙보다 위쪽일 경우
+					else if (diff_y < 0)
+					{
+						dynamic_object[index]->setLogicalPositionY(current_logical_y + std::abs(diff_y));
+					}
+				}
+				else
+				{
+					/// 움직일 거리보다 중앙까지의 거리가 가깝지 않을 경우 중앙으로 move_length 만큼 움직이기
+					if (diff_x > 0)
+					{
+						dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+					}
+					else if(diff_x < 0)
+					{
+						dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+					}
+
+					if (diff_y > 0)
+					{
+						dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+					}
+					else if (diff_y < 0)
+					{
+						dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+					}
+				}
+			}
+			break;
+			case UP:
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+			}
+			break;
+			case RIGHT:
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+			}
+			break;
+			case DOWN:
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+			}
+			break;
+			case LEFT:
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+			}
+			break;
+		}
+		
+	}// for
+}// moveEnemy
+
+
+void GameObject::findDistance()
+{
+	/// 너비 우선 탐색 알고리즘을 이용해 거리 지도 만들기
+	/// 알고리즘은 생각해 낸 것이 아니라 찾은 것이고, 코드는 직접 짠 코드
+	
+	/// 거리 나타낸 맵을 초기화
+	for (int x = 0; x < MAZE_SIZE; x++)
+	{
+		for (int y = 0; y < MAZE_SIZE; y++)
+		{
+			distance_map[x][y].x = x;
+			distance_map[x][y].y = y;
+			distance_map[x][y].distance = -1;
+		}
+	}
+
+	/// 현재 위치 저장(시점 상관없이 정확히 계산하기 위해서 getStandingBlock 대신 (int)getLogicalPositionY() 이용)
+	int player_standing_x = (int)player->getLogicalPositionX();
+	int player_standing_y = (int)player->getLogicalPositionY();
+
+	/// 현재 위치의 거리를 0으로 설정
+	distance_map[player_standing_x][player_standing_y].distance = 0;
+	std::queue<POINT> set_distance_queue;
+	set_distance_queue.push({ player_standing_x, player_standing_y });
+
+	while (set_distance_queue.size() > 0)
+	{
+		/// 새 칸 꺼내기
+		POINT point = set_distance_queue.front();
+		set_distance_queue.pop();
+
+		/// 새 칸이 플레이어와 얼마만큼의 거리를 가지는지를 꺼내오기 
+		int distance_count = distance_map[point.x][point.y].distance;
+
+		/// 새 칸의 이웃 상태 가져오기
+		NeighborBlockType point_neighbor = maze_block[point.x * MAZE_SIZE + point.y].getNeighborType();
+
+		/// 주변 빈 칸에 거리를 기록하고 큐에 넣기
+		if (point_neighbor.up == BLOCK_TYPE_EMPTY)
+		{
+			if (distance_map[point.x][point.y - 1].distance == -1)
+			{
+				/// 거리 기록 후 큐에 넣기
+				distance_map[point.x][point.y - 1].distance = distance_count + 1;
+				set_distance_queue.push({ point.x, point.y - 1 });
+			}
+		}
+		if (point_neighbor.right == BLOCK_TYPE_EMPTY)
+		{
+			if (distance_map[point.x + 1][point.y].distance == -1)
+			{
+				/// 거리 기록 후 큐에 넣기
+				distance_map[point.x + 1][point.y].distance = distance_count + 1;
+				set_distance_queue.push({ point.x + 1, point.y });
+			}
+		}
+		if (point_neighbor.down == BLOCK_TYPE_EMPTY)
+		{
+			if (distance_map[point.x][point.y + 1].distance == -1)
+			{
+				/// 거리 기록 후 큐에 넣기
+				distance_map[point.x][point.y + 1].distance = distance_count + 1;
+				set_distance_queue.push({ point.x, point.y + 1 });
+			}
+		}
+		if (point_neighbor.left == BLOCK_TYPE_EMPTY)
+		{
+			if (distance_map[point.x - 1][point.y].distance == -1)
+			{
+				/// 거리 기록 후 큐에 넣기
+				distance_map[point.x - 1][point.y].distance = distance_count + 1;
+				set_distance_queue.push({ point.x - 1, point.y });
+			}
+		}
+	}// while
+} // findDistance()
