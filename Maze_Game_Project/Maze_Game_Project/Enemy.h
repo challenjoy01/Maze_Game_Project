@@ -29,5 +29,11 @@ public:
 	* @author challenjoy01
 	*/
 	Enemy(int standing_block_x, int standing_block_y, int enemy_id);
+	/**
+	* @brief 프레임마다 데이터를 업데이트하는 함수.
+	* @details 프레임마다 데이터를 업데이트하는 함수.
+	* @author challenjoy01
+	*/
+	void updateData();
 };
 
