@@ -199,3 +199,44 @@ int Direction::getLookingByDirection(int real_direction, int looking_direction)
 	}
 	return -1;
 }
+
+
+POINT Direction::getPointByDirection(POINT standing_point, int direction)
+{
+	POINT direction_point = standing_point;
+	switch (direction)
+	{
+		case UP:
+		{
+			direction_point.x = standing_point.x;
+			direction_point.y = standing_point.y - 1;
+		}
+		break;
+		case RIGHT:
+		{
+			direction_point.x = standing_point.x + 1;
+			direction_point.y = standing_point.y;
+		}
+		break;
+		case DOWN:
+		{
+			direction_point.x = standing_point.x;
+			direction_point.y = standing_point.y + 1;
+		}
+		break;
+		case LEFT:
+		{
+			direction_point.x = standing_point.x - 1;
+			direction_point.y = standing_point.y;
+		}
+		break;
+		case CENTER:
+		{
+			direction_point.x = standing_point.x;
+			direction_point.y = standing_point.y;
+		}
+		break;
+	}
+
+	return direction_point;
+}

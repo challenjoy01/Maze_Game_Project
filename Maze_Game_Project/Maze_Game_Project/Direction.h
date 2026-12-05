@@ -1,4 +1,5 @@
 #pragma once
+#include <Windows.h>
 
 #define UP 0
 #define FRONT 0
@@ -71,5 +72,13 @@ public:
 	* @author challenjoy01
 	*/
 	static int getLeftByLooking(int looking_direction);
+	/**
+	* @brief 현재 위치 기준 특정 방향의 블록의 좌표를 반환하는 함수.
+	* @param[in] standing_point 현재 위치
+	* @param[in] direction 방향
+	* @return direction_point 현재 위치 기준 특정 방향의 블록의 좌표
+	* @author challenjoy01
+	*/
+	static POINT getPointByDirection(POINT standing_point, int direction);
 };
 
