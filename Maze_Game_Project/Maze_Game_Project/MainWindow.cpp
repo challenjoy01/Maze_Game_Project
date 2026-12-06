@@ -180,8 +180,8 @@ void MainWindow::drawObject(HDC bitmap_DC)
     {
         if (game_obj.static_object[index]->getSection() == section)
         {
-            x = game_obj.static_object[index]->getLogicalPositionX() - VISIBLE_BLOCK_COLS * section_x;
-            y = game_obj.static_object[index]->getLogicalPositionY() - VISIBLE_BLOCK_ROWS * section_y;
+            x = game_obj.static_object[index]->getLogicalPositionX() - 0.5f - VISIBLE_BLOCK_COLS * section_x;
+            y = game_obj.static_object[index]->getLogicalPositionY() - 0.5f - VISIBLE_BLOCK_ROWS * section_y;
             
             start_x = x * (block_half_width * 2);
             start_y = y * (block_half_width * 2);
