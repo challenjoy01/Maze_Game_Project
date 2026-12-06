@@ -41,7 +41,7 @@ class Map
 {
 private:
 	int empty_block_count = MAZE_ROAD_COUNT; ///< 맵 내에 존재하는 빈 칸의 개수
-	float block_ratio = 0.1; ///< 화면 높이 대비 블록 하나가 차지하는 비율.
+	float block_ratio = 0.1f; ///< 화면 높이 대비 블록 하나가 차지하는 비율.
 	Block maze_block[MAZE_SIZE][MAZE_SIZE]; ///< 미로를 구성하는 칸들을 모아 놓은 배열
 
 

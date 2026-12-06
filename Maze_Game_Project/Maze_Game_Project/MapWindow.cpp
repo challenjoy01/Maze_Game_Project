@@ -15,6 +15,7 @@ LRESULT MapWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam
     case WM_CREATE:
     {
         setUpMapWindow();
+        resizeBitmap(hWnd, lParam);
     }
     break;
     case WM_SIZE:

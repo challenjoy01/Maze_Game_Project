@@ -719,7 +719,7 @@ void GameObject::touchEvent()
 			float distance_square = 0;
 			distance_square = distance_x * distance_x + distance_y * distance_y;
 			/// 겹쳤는지 검사(제곱한 길이끼리 비교)
-			if (distance_square <= (1 * 1))
+			if (distance_square < (1 * 1))
 			{
 				/// 거리 제곱한 길이가 반지름 * 2의 제곱보다 작을 때 접촉했다고 판정
 				/// 접촉했다면
@@ -755,7 +755,7 @@ void GameObject::touchEvent()
 			float distance_square = 0;
 			distance_square = distance_x * distance_x + distance_y * distance_y;
 			/// 겹쳤는지 검사(제곱한 길이끼리 비교)
-			if (distance_square <= (1 * 1))
+			if (distance_square < (1 * 1))
 			{
 				/// 거리 제곱한 길이가 반지름 * 2의 제곱보다 작을 때 접촉했다고 판정
 				/// 접촉했다면
