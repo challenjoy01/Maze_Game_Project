@@ -176,15 +176,16 @@ void BaseWindow::resizeBitmap(HWND hWnd, LPARAM lParam)
 
 void BaseWindow::deleteBitmap()
 {
-    /// 폰트가 없다면 return
-    if (hFont == nullptr && old_font == nullptr)
-    {
-        return;
-    }
+    // 그래픽스 객체 제거
+    deleteGraphics();
 
     // 원래 폰트로 복구 및 해제
-    SelectObject(bitmap_DC, old_font);
-    old_font = nullptr;
+    if (old_font != nullptr)
+    {
+        SelectObject(bitmap_DC, old_font);
+        old_font = nullptr;
+    }
+
     if (hFont != nullptr)
     {
         DeleteObject(hFont);
