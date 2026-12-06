@@ -27,6 +27,8 @@ void LivingEntity::setHp(int hp)
 		this->hp = hp;
 	}
 }
+int LivingEntity::getMaxHp() { return max_hp; }
+void LivingEntity::setMaxHp(int max_hp) { this->max_hp = max_hp; }
 
 int LivingEntity::getDef() { return def; }
 void LivingEntity::setDef(int def) { this->def = def; }

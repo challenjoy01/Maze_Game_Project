@@ -73,6 +73,18 @@ public:
 	* @author challenjoy01
 	*/
 	void setHp(int hp);
+	/**
+	* @brief 최대 체력 getter.
+	* @return max_hp 최대 체력
+	* @author challenjoy01
+	*/
+	int getMaxHp();
+	/**
+	* @brief 최대 체력 setter.
+	* @param[in] max_hp 최대 체력
+	* @author challenjoy01
+	*/
+	void setMaxHp(int max_hp);
 
 	/**
 	* @brief 방어력 getter.
