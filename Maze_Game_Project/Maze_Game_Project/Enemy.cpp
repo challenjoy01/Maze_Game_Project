@@ -70,4 +70,9 @@ void Enemy::updateData()
 	}
 
 	setSection();
+
+	if (hp <= 0)
+	{
+		isAlive = 0;
+	}
 }

@@ -6,7 +6,7 @@
 #include <unknwn.h>			// framework.h 내부 #define WIN32_LEAN_AND_MEAN로 인해 gdiplus에 필요한 몇몇 헤더들이 제외되어 직접 넣음 
 #include <gdiplus.h>
 #pragma comment(lib, "gdiplus.lib")
-#include <cmath> /// 절댓값 함수 때문에 넣음
+#include <cmath> /// 절댓값, 제곱 함수 때문에 넣음
 
 #include "Map.h"
 #include "Player.h"
@@ -138,5 +138,32 @@ public:
 	* @author challenjoy01
 	*/
 	void findDistance();
+	/**
+	* @brief 플레이어와 오브젝트의 접촉 이벤트를 처리하는 함수
+	* @details 플레이어와 오브젝트의 접촉 이벤트를 처리하는 함수
+	* @author challenjoy01
+	*/
+	void touchEvent();
+	/**
+	* @brief 플레이어와 적의 접촉 이벤트를 처리하는 함수
+	* @details 플레이어와 적의 접촉 이벤트를 처리하는 함수
+	* @param[in] index 적의 인덱스
+	* @author challenjoy01
+	*/
+	void playerTouchEnemy(int index);
+	/**
+	* @brief 플레이어와 아이템의 접촉 이벤트를 처리하는 함수
+	* @details 플레이어와 아이템의 접촉 이벤트를 처리하는 함수
+	* @param[in] index 아이템의 인덱스
+	* @author challenjoy01
+	*/
+	void playerTouchItem(int index);
+	/**
+	* @brief 게임 플레이 중 순간이동할 수 있는 인덱스를 반환하는 함수
+	* @details 게임 플레이 중 순간이동할 수 있는 인덱스를 반환하는 함수
+	* @return teleport_point 순간이동할 수 있는 인덱스
+	* @author challenjoy01
+	*/
+	POINT getRandomTeleportPoint();
 };
 

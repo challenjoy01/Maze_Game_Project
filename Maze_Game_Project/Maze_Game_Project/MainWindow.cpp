@@ -41,6 +41,7 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         maze_block = game_obj.maze_block;
         //game_obj.setGameObjects();
         previous_time = GetTickCount64();   /// 윈도우가 부팅한 시점부터 지난 시간을 저장
+        resizeBitmap(hWnd, lParam);
     }
     break;
     case WM_SIZE:
@@ -153,6 +154,11 @@ void MainWindow::drawObject(HDC bitmap_DC)
     /// 플레이어, 적 그리기
     for (int index = 0; index < game_obj.dynamic_object.size(); index++)
     {
+        /// 죽었다면 다음 객체로 넘어가기
+        if (game_obj.dynamic_object[index]->getIsAlive() == 0)
+        {
+            continue;
+        }
         if (game_obj.dynamic_object[index]->getSection() == section)
         {
             /// logical position은 중심값이므로 - 0.5로 보정 해줘야 함
@@ -243,12 +249,46 @@ void MainWindow::updateData()
     game_obj.moveEnemy(delta_time);
 
     /// 플레이어, 적, 아이템 간의 충돌 이벤트 처리
+    game_obj.touchEvent();
 
     /// 이동 및 이벤트 처리 후 각 객체들의 상태 변수들 갱신
     game_obj.updateData();
+
     /// 현재 시간을 과거 시간 변수에 저장
     previous_time = current_time;
-}
+
+    /// 게임이 끝났는지 검사
+
+    /// 플레이어가 죽었을 때
+    if (game_obj.player->getIsAlive() == 0)
+    {
+        /// 타이머 삭제
+        KillTimer(getWindowHandle(), 1);
+        MessageBox(NULL, L"플레이어 패배", L"플레이어 패배", MB_OK);
+    }
+
+    /// 모든 적이 죽었을 때
+    /// 살아 있는 적 객체 수
+    int alive_enemy_count = game_obj.dynamic_object.size() - 1;
+
+    /// 적을 순회
+    for (int index = 1; index < game_obj.dynamic_object.size(); index++)
+    {
+        /// 죽었다면
+        if (game_obj.dynamic_object[index]->getIsAlive() == 0)
+        {
+            /// 카운트 까기
+            alive_enemy_count--;
+        }
+    }
+    /// 모든 적이 죽었다면 승리
+    if (alive_enemy_count <= 0)
+    {
+        /// 타이머 삭제
+        KillTimer(getWindowHandle(), 1);
+        MessageBox(NULL, L"플레이어 승리", L"플레이어 승리", MB_OK);
+    }
+}/// updateData
 
 void MainWindow::updateWindow()
 {

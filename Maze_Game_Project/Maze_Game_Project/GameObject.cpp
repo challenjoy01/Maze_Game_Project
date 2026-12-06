@@ -417,8 +417,14 @@ void GameObject::movePlayer(float delta_time)
 void GameObject::updateData()
 {
 	player->updateData();
-	for (int index = 0; index < dynamic_object.size(); index++)
+
+	for (int index = 1; index < dynamic_object.size(); index++)
 	{
+		/// 죽은 객체면 다음 객체로 넘어가기
+		if (dynamic_object[index]->getIsAlive() == 0)
+		{
+			continue;
+		}
 		static_cast<Enemy*>(dynamic_object[index])->updateData();
 	}
 	screen_section = player->getSection();
@@ -437,8 +443,15 @@ void GameObject::moveEnemy(float delta_time)
 		findDistance();
 	}
 
+	/// 적 객체 순회
 	for (int index = 1; index < dynamic_object.size(); index++)
 	{
+		/// 죽은 객체일 경우
+		if (dynamic_object[index]->getIsAlive() == 0)
+		{
+			/// 다음 객체로 넘어가기
+			continue;
+		}
 		/// 플레이어가 움직인 후, 플레이어가 움직인 위치를 목표로 움직입니다.
 
 		/// 적이 현재 서 있는 블록 저장
@@ -678,3 +691,245 @@ void GameObject::findDistance()
 		}
 	}// while
 } // findDistance()
+
+
+void GameObject::touchEvent()
+{
+	int player_standing_x = (int)dynamic_object[0]->getLogicalPositionX();
+	int player_standing_y = (int)dynamic_object[0]->getLogicalPositionY();
+
+	/// 플레이어와 아이템이 접촉했는지 검사
+	/// 아이템 객체 순회
+	for (int index = 0; index < static_object.size(); index++)
+	{
+		int item_standing_x = static_object[index]->getStandingBlockX();
+		int item_standing_y = static_object[index]->getStandingBlockY();
+
+		//아이템 객체가 플레이어 주변에 있을 때
+		if ((item_standing_x >= player_standing_x - 1 &&
+			item_standing_x <= player_standing_x + 1) &&
+			(item_standing_y >= player_standing_y - 1 &&
+				item_standing_y <= player_standing_y + 1))
+		{
+			/// x, y 거리(제곱할 용도여서 음수던 양수던 상관없음)
+			float distance_x = player->getLogicalPositionX() - (item_standing_x + 0.5f);
+			float distance_y = player->getLogicalPositionY() - (item_standing_y + 0.5f);
+
+			/// 플레이어와 아이템 사이 거리의 제곱 
+			float distance_square = 0;
+			distance_square = distance_x * distance_x + distance_y * distance_y;
+			/// 겹쳤는지 검사(제곱한 길이끼리 비교)
+			if (distance_square <= (1 * 1))
+			{
+				/// 거리 제곱한 길이가 반지름 * 2의 제곱보다 작을 때 접촉했다고 판정
+				/// 접촉했다면
+				playerTouchItem(index);
+			}
+		}
+	}
+
+
+	/// 플레이어와 적이 접촉했는지 검사
+	/// 적 객체 순회
+	for (int index = 1; index < dynamic_object.size(); index++)
+	{
+		/// 죽은 객체일 경우 다음 객체로 넘어가기
+		if (dynamic_object[index]->getIsAlive() == 0)
+		{
+			continue;
+		}
+		int enemy_standing_x = (int)dynamic_object[index]->getLogicalPositionX();
+		int enemy_standing_y = (int)dynamic_object[index]->getLogicalPositionY();
+
+		///적 객체가 플레이어 주변에 있을 때
+		if ((enemy_standing_x >= player_standing_x - 1 &&
+			enemy_standing_x <= player_standing_x + 1) &&
+			(enemy_standing_y >= player_standing_y - 1 &&
+			enemy_standing_y <= player_standing_y + 1))
+		{
+			/// x, y 거리(제곱할 용도여서 음수던 양수던 상관없음)
+			float distance_x = player->getLogicalPositionX() - dynamic_object[index]->getLogicalPositionX();
+			float distance_y = player->getLogicalPositionY() - dynamic_object[index]->getLogicalPositionY();
+
+			/// 플레이어와 적 사이 거리의 제곱 
+			float distance_square = 0;
+			distance_square = distance_x * distance_x + distance_y * distance_y;
+			/// 겹쳤는지 검사(제곱한 길이끼리 비교)
+			if (distance_square <= (1 * 1))
+			{
+				/// 거리 제곱한 길이가 반지름 * 2의 제곱보다 작을 때 접촉했다고 판정
+				/// 접촉했다면
+				playerTouchEnemy(index);
+			}
+		}
+	}
+}
+
+void GameObject::playerTouchItem(int index)
+{
+	/// 아이템 종류에 따라 다른 동작
+	GameItem* item_pointer = static_cast<GameItem*>(static_object[index]);
+	int item_type = item_pointer->getItemType();
+
+	switch (item_type)
+	{
+		case ITEM_TYPE_ATTACK:
+		{
+			player->setAttack(player->getAttack() + 10);
+		}
+		break;
+		case ITEM_TYPE_HP:
+		{
+			player->setHp(player->getHp() + 20);
+		}
+		break;
+		case ITEM_TYPE_SPEED:
+		{
+			player->setSpeed(player->getSpeed() + 0.1);
+		}
+		break;
+		case ITEM_TYPE_LIFE:
+		{
+			// 목숨 추가 기능 넣을 생각이면 사용
+		}
+		break;
+		case ITEM_TYPE_SKILL_BREAK_BLOCK:
+		{
+			player->setSkillCountBreakBlock(player->getSkillCountBreakBlock() + 1);
+		}
+		break;
+		case ITEM_TYPE_SKILL_RANDOM_TELEPORT:
+		{
+			player->setSkillCountRandomTeleport(player->getSkillCountRandomTeleport() + 1);
+		}
+		break;
+		default:
+			break;
+	}// switch
+
+
+	/// 아이템의 위치를 이동
+
+	/// 이동할 위치
+	POINT new_position;
+
+	/// 이동할 위치가 플레이어로부터 최소 얼마나 떨어져야 하는지
+	int distance_min_to_player = 5;
+
+	/// 이동할 위치 뽑기
+	while (true)
+	{
+		new_position = getRandomTeleportPoint();
+		/// 이 위치의 플레이어부터의 거리 검사(-1이 자동으로 걸러지므로 벽으로 이동되는 것이 자동으로 걸러짐)
+		if (distance_map[new_position.x][new_position.y].distance < 7)
+		{
+			/// 다시 뽑기
+			continue;
+		}
+
+		/// 여기까지 오면 문제 없음
+		break;
+	}
+	/// 위치 이동
+	static_object[index]->setStandingBlockX(new_position.x);
+	static_object[index]->setStandingBlockY(new_position.y);
+	static_object[index]->setLogicalPositionX(new_position.x + 0.5f);
+	static_object[index]->setLogicalPositionY(new_position.y + 0.5f);
+	static_object[index]->setSection();
+}
+
+void GameObject::playerTouchEnemy(int index)
+{
+	/// 플레이어와 적이 접촉했을 경우
+	/// 서로에게 피해를 주고받기
+	player->setHp(player->getHp() - dynamic_object[index]->getAttack());
+	dynamic_object[index]->setHp(dynamic_object[index]->getHp() - player->getAttack());
+
+	/// 적의 위치를 이동
+
+	/// 이동할 위치
+	POINT new_position;
+
+	/// 이동할 위치가 플레이어로부터 최소 얼마나 떨어져야 하는지
+	int distance_min_to_player = 7;
+
+	/// 이동할 위치 뽑기
+	while (true)
+	{
+		new_position = getRandomTeleportPoint();
+		/// 이 위치의 플레이어부터의 거리 검사(-1이 자동으로 걸러지므로 벽으로 이동되는 것이 자동으로 걸러짐)
+		if (distance_map[new_position.x][new_position.y].distance < 7)
+		{
+			/// 다시 뽑기
+			continue;
+		}
+
+		/// 여기까지 오면 문제 없음
+		break;
+	}
+
+	/// 위치 이동
+	dynamic_object[index]->setLogicalPositionX(new_position.x + 0.5f);
+	dynamic_object[index]->setLogicalPositionY(new_position.y + 0.5f);
+}
+
+POINT GameObject::getRandomTeleportPoint()
+{
+	POINT new_position;
+	/// 범위는 1에서 28로 제한
+
+	while (true)
+	{
+		new_position.x = rand() % 27 + 1;
+		new_position.y = rand() % 27 + 1;
+
+		/// 플레이어로부터 2칸 이상의 위치만 텔레포트 가능(-1이 자동으로 걸러지므로 벽으로 이동되는 것이 자동으로 걸러짐)
+		if (distance_map[new_position.x][new_position.y].distance <= 1)
+		{
+			/// 다시 뽑기
+			continue;
+		}
+
+		/// 겹침이 있는지
+		int standing_same = false;
+
+		/// 아이템과 겹치는 위치가 아닌지 검사
+		for (int index = 0; index < static_object.size(); index++)
+		{
+			// 좌표가 겹칠 경우
+			if (static_object[index]->getStandingBlockX() == new_position.x &&
+				static_object[index]->getStandingBlockY() == new_position.y)
+			{
+				standing_same = true;
+			}
+		}
+		
+		if (standing_same == true)
+		{
+			continue;
+		}
+
+		/// 적과 겹치는 위치가 아닌지 검사
+		for (int index = 1; index < dynamic_object.size(); index++)
+		{
+			// 적 주변 좌표일 경우
+			if ((dynamic_object[index]->getStandingBlockX() -1 <= new_position.x &&
+				dynamic_object[index]->getStandingBlockX() + 1 >= new_position.x) &&
+				(dynamic_object[index]->getStandingBlockY() - 1 <= new_position.y &&
+				dynamic_object[index]->getStandingBlockY() + 1 >= new_position.y))
+			{
+				standing_same = true;
+			}
+		}
+
+		if (standing_same == true)
+		{
+			continue;
+		}
+
+		/// 여기까지 도달하면 문제 없는 좌표임
+		break;
+	}// while
+
+	return new_position;
+} //getRandomTeleportIndex
