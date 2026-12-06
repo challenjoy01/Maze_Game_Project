@@ -137,6 +137,21 @@ void MapWindow::drawObject(HDC bitmap_DC)
             bitmap_graphics->FillEllipse(enemy_brush, rect);
         }   
     }
+
+    for (int index = 0; index < game_obj->static_object.size(); index++)
+    {
+        x = game_obj->static_object[index]->getStandingBlockX();
+        y = game_obj->static_object[index]->getStandingBlockY();
+        // 그릴 때 RECT 구조체만 넘겨서 바로 채움
+        Gdiplus::Rect rect = {
+        (x * client_width) / MAZE_SIZE,
+        (y * client_width) / MAZE_SIZE,
+        (((x + 1) * client_width) - (x * client_width)) / MAZE_SIZE,
+        (((y + 1) * client_width) - (y * client_width)) / MAZE_SIZE
+        };
+
+        bitmap_graphics->FillEllipse(item_brush, rect);
+    }
 }
 
 void MapWindow::drawBitmap(HDC bitmap_DC)

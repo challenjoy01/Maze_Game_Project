@@ -22,8 +22,8 @@
 class MapWindow : public BaseWindow
 {
 private:
-	float window_height_ratio = 0.35; ///< 이 창의 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
-	float window_margin_ratio = 0.05; ///< 이 창과 부모 창 가장자리 사이의 여백 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
+	float window_height_ratio = 0.35f; ///< 이 창의 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
+	float window_margin_ratio = 0.05f; ///< 이 창과 부모 창 가장자리 사이의 여백 너비(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
 
 	//------------------------------------미로 그리기 관련 변수-----------------------------//
 	HBRUSH wall_brush = CreateSolidBrush(RGB(50, 50, 50));		///< 벽 그리기용 브러시
