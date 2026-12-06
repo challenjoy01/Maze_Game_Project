@@ -67,8 +67,8 @@ LRESULT StatusWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPa
     break;
     case WM_DESTROY:
     {
-        DeleteObject(old_brush);
-        old_brush = nullptr;
+        DeleteObject(hp_brush);
+        hp_brush = nullptr;
         deleteGraphics();
     }
         break;
@@ -91,7 +91,7 @@ void StatusWindow::drawBitmap(HDC bitmap_DC)
     TextOut(bitmap_DC, client_width * 0.01, client_height * 0.35, buffer, lstrlenW(buffer));
 
     
-    swprintf_s(buffer, L"ATK : %d    SPEED : %f      사용 가능한 스킬 : Break Block(B키 후 SPACE) - %d회      Random Teleport(T키) - %d회",
+    swprintf_s(buffer, L"ATK : %d    SPEED : %.1f      사용 가능한 스킬 : Break Block(B키 후 SPACE) - %d회      Random Teleport(T키) - %d회",
         game_obj->player->getAttack(),
         game_obj->player->getSpeed(),
         game_obj->player->getSkillCountBreakBlock(),
