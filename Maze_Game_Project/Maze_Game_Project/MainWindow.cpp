@@ -156,8 +156,8 @@ void MainWindow::drawObject(HDC bitmap_DC)
         if (game_obj.dynamic_object[index]->getSection() == section)
         {
             /// logical position은 중심값이므로 - 0.5로 보정 해줘야 함
-            x = game_obj.dynamic_object[index]->getLogicalPositionX() - 0.5 - VISIBLE_BLOCK_COLS * section_x;
-            y = game_obj.dynamic_object[index]->getLogicalPositionY() - 0.5 - VISIBLE_BLOCK_ROWS * section_y;
+            x = game_obj.dynamic_object[index]->getLogicalPositionX() - 0.5f - VISIBLE_BLOCK_COLS * section_x;
+            y = game_obj.dynamic_object[index]->getLogicalPositionY() - 0.5f - VISIBLE_BLOCK_ROWS * section_y;
             start_x = x * (block_half_width * 2);
             start_y = y * (block_half_width * 2);
             width = block_half_width * 2;
@@ -239,8 +239,8 @@ void MainWindow::updateData()
     /// 플레이어 움직임 처리
     game_obj.movePlayer(delta_time);
     
-
     /// 적 움직임 처리
+    game_obj.moveEnemy(delta_time);
 
     /// 플레이어, 적, 아이템 간의 충돌 이벤트 처리
 
