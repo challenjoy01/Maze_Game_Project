@@ -21,5 +21,7 @@ private:
 protected:
 public:
 	GameItem(int standing_block_x, int standing_block_y, int item_id, int item_type);
+	int getItemType();
+	void setItemType(int item_type);
 };
 

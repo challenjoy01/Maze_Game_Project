@@ -20,3 +20,14 @@ GameItem::GameItem(int standing_block_x, int standing_block_y, int item_id, int 
 	/// 아이템 종류 초기화
 	this->item_type = item_type;
 }
+
+
+int GameItem::getItemType()
+{
+	return item_type;
+}
+
+void GameItem::setItemType(int item_type)
+{
+	this->item_type = item_type;
+}
