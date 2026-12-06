@@ -35,11 +35,13 @@ protected:
 	int client_height = 10; ///< 창의 높이를 저장하는 멤버 변수(0으로 초기화 했을 때 문제가 생길 수 있다고 판단되어 일단 10으로 초기화)
 
 	//----------------------------------------그래픽 처리를 위한 멤버 변수----------------------------------//
-	HDC bitmap_DC = nullptr;		///< 비트맵에 그리기 위한 HDC
-	HBITMAP back_bitmap = nullptr;	///< 백버퍼 비트맵
-	HBITMAP old_bitmap = nullptr;	///< 사용할 비트맵과 교환된 bitmap_DC의 기본 비트맵을 보관하기 위한 비트맵
-	Gdiplus::Graphics* bitmap_graphics = nullptr; ///< 비트맵에서 사용할 graphics 포인터
+	HDC bitmap_DC = nullptr;						///< 비트맵에 그리기 위한 HDC
+	HBITMAP back_bitmap = nullptr;					///< 백버퍼 비트맵
+	HBITMAP old_bitmap = nullptr;					///< 사용할 비트맵과 교환된 bitmap_DC의 기본 비트맵을 보관하기 위한 비트맵
+	Gdiplus::Graphics* bitmap_graphics = nullptr;	///< 비트맵에서 사용할 graphics 포인터
 
+	HFONT hFont = nullptr;							///< 사용할 글자 스타일
+	HFONT old_font = nullptr;						///< 임시 보관할 글자 스타일
 	/**
 	* @brief 이 프로세스에서 발생하는 메시지를 받을 최상위 WndProc. 여기서 메시지가 발생한 WndProc로 메시지를 전달한다. 모든 RegisterClass에는 이 함수를 등록한다.
 	* @details 이 프로세스에서 발생하는 메시지를 받을 최상위 WndProc. static 이므로 1개만 존재하며 여기서 메시지가 발생한 WndProc로 메시지를 전달한다.

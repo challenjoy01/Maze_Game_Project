@@ -148,11 +148,49 @@ void BaseWindow::resizeBitmap(HWND hWnd, LPARAM lParam)
     bitmap_graphics = new Gdiplus::Graphics(bitmap_DC);
     bitmap_graphics->SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
 
+    //--------------------------------------폰트 관련 설정-------------------------------------//
+
+    // 원하는 크기의 폰트 생성
+    hFont = CreateFont(
+        client_height * 0.25f,                        // 글자 높이
+        0,                         // 글자 너비 (0이면 높이에 맞춰 자동 비율 조정)
+        0, 0,                      // 기울기 각도
+        FW_BOLD,                   // 굵기 (FW_BOLD : 굵게)
+        FALSE, FALSE, FALSE,       // 이탤릭, 밑줄, 취소선 여부
+        DEFAULT_CHARSET,           // 문자셋. 아래는 각종 스타일들
+        OUT_DEFAULT_PRECIS,
+        CLIP_DEFAULT_PRECIS,
+        DEFAULT_QUALITY,
+        DEFAULT_PITCH | FF_SWISS,
+        L"맑은 고딕"               // 글꼴 이름
+    );
+
+    /// HDC에 폰트 적용 (기존 폰트 백업)
+    old_font = (HFONT)SelectObject(bitmap_DC, hFont);
+
+    /// 글자 배경 모드를 투명으로
+    SetBkMode(bitmap_DC, TRANSPARENT); 
+
     ReleaseDC(hWnd, hdc);
 }
 
 void BaseWindow::deleteBitmap()
 {
+    /// 폰트가 없다면 return
+    if (hFont == nullptr && old_font == nullptr)
+    {
+        return;
+    }
+
+    // 원래 폰트로 복구 및 해제
+    SelectObject(bitmap_DC, old_font);
+    old_font = nullptr;
+    if (hFont != nullptr)
+    {
+        DeleteObject(hFont);
+        hFont = nullptr;
+    }
+    
     /// HDC가 존재하지 않을 경우 return(백버퍼의 HDC, 비트맵, 보관용 비트맵은 언제나 한 번에 생성하고, 삭제한다고 가정하고 만들었음)
     if (bitmap_DC == nullptr)
     {
