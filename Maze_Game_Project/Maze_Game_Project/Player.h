@@ -20,7 +20,8 @@ private:
 	
 
 	//------------------------------스킬 보유량----------------------------------//
-
+	int skill_count_break_block = 0;		/// 벽 부수기 스킬 보유 개수
+	int skill_count_random_teleport = 0;	/// 랜덤 텔레포트 스킬 보유 개수
 	//-------------------------------위치, 방향 관련 변수-----------------------------//
 
 	//---------------------------------외형 관련 변수-------------------------------//
@@ -40,5 +41,9 @@ public:
 	* @author challenjoy01
 	*/
 	void updateData();
+	int getSkillCountBreakBlock();
+	void setSkillCountBreakBlock(int skill_count_break_block);
+	int getSkillCountRandomTeleport();
+	void setSkillCountRandomTeleport(int skill_count_random_teleport);
 };
 

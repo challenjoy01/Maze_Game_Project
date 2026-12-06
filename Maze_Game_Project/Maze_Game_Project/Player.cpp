@@ -70,4 +70,26 @@ void Player::updateData()
 	}
 
 	setSection();
+
+	if (hp <= 0)
+	{
+		isAlive = 0;
+	}
+}
+
+int Player::getSkillCountBreakBlock()
+{
+	return skill_count_break_block;
+}
+void Player::setSkillCountBreakBlock(int skill_count_break_block)
+{
+	this->skill_count_break_block = skill_count_break_block;
+}
+int Player::getSkillCountRandomTeleport()
+{
+	return skill_count_random_teleport;
+}
+void Player::setSkillCountRandomTeleport(int skill_count_random_teleport)
+{
+	this->skill_count_random_teleport = skill_count_random_teleport;
 }
