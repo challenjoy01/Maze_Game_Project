@@ -70,6 +70,8 @@ public:
 
 	DistanceMapPoint distance_map[MAZE_SIZE][MAZE_SIZE]; /// 플레이어로부터의 거리를 나타낸 맵
 
+	int break_block_mode = 0;		/// 블럭 부수기 모드인지를 표시하는 변수 0 - 부수기 모드 아님, 1 - 부수기 모드
+
 	std::vector<int> visited_section; ///< 방문한 section을 표시할 벡터 0 - 방문 안함, 1 - 방문함
 	//-------------------------------화면 관련 변수들---------------------------------//
 	int screen_section = 0; ///< 화면에 보여질 구역 번호
@@ -166,5 +168,17 @@ public:
 	* @author challenjoy01
 	*/
 	POINT getRandomTeleportPoint();
+	/**
+	* @brief 플레이어를 랜덤으로 순간이동하는 함수
+	* @details 플레이어를 랜덤으로 순간이동하는 함수
+	* @author challenjoy01
+	*/
+	void playerRandomTeleport();
+	/**
+	* @brief 블럭 부수기 모드를 바꾸는 함수
+	* @details 블럭 부수기 모드를 바꾸는 함수
+	* @author challenjoy01
+	*/
+	void switchBreakBlockMode();
 };
 

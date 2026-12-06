@@ -60,6 +60,29 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         }
     }
     break;
+    case WM_KEYDOWN:
+    {
+        switch (wParam)
+        {
+            case 'T':
+            {
+                /// T키를 눌렀을 때 랜덤 순간이동 스킬 사용
+                game_obj.playerRandomTeleport();
+            }
+            break;
+            case 'B':
+            {
+
+            }
+            break;
+            case VK_SPACE:
+            {
+
+            }
+            break;
+        }
+    }
+    break;
     case WM_COMMAND:
     {
         int wmId = LOWORD(wParam);

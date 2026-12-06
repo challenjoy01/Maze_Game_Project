@@ -429,8 +429,10 @@ void GameObject::movePlayer(float delta_time)
 
 void GameObject::updateData()
 {
+	/// 플레이어 데이터 업데이트
 	player->updateData();
 
+	/// 적 객체 데이터 업데이트
 	for (int index = 1; index < dynamic_object.size(); index++)
 	{
 		/// 죽은 객체면 다음 객체로 넘어가기
@@ -440,6 +442,8 @@ void GameObject::updateData()
 		}
 		static_cast<Enemy*>(dynamic_object[index])->updateData();
 	}
+
+	/// 화면 구역을 플레이어의 구역으로 업데이트
 	screen_section = player->getSection();
 
 	/// 방문한 section을 방문했다고 표시
@@ -965,3 +969,33 @@ POINT GameObject::getRandomTeleportPoint()
 
 	return new_position;
 } //getRandomTeleportIndex
+
+void GameObject::playerRandomTeleport()
+{
+	int skill_count = player->getSkillCountRandomTeleport();
+	/// 순간이동 횟수가 남아 있을 경우
+	if (skill_count > 0)
+	{
+		/// 순간이동할 좌표 탐색
+		POINT teleport_point = getRandomTeleportPoint();
+
+		/// 순간이동
+		player->setLogicalPositionX(teleport_point.x + 0.5f);
+		player->setLogicalPositionY(teleport_point.y + 0.5f);
+
+		/// 플레이어 데이터 업데이트
+		player->updateData();
+
+		/// 화면 구역을 플레이어의 구역으로 업데이트
+		screen_section = player->getSection();
+
+		/// 방문한 section을 방문했다고 표시
+		visited_section[screen_section] = 1;
+
+		/// 순간이동 횟수 1회 차감
+		player->setSkillCountRandomTeleport(skill_count - 1);
+
+		/// 순간이동 후 플레이어부터의 거리 맵 다시 그리기
+		findDistance();
+	}
+}
