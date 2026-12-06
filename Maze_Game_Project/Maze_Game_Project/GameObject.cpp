@@ -836,6 +836,22 @@ void GameObject::playerTouchItem(int index)
 	static_object[index]->setLogicalPositionX(new_position.x + 0.5f);
 	static_object[index]->setLogicalPositionY(new_position.y + 0.5f);
 	static_object[index]->setSection();
+
+	/// 아이템 종류 랜덤으로 변경
+	int new_item_type = 1;
+	while (true)
+	{
+		new_item_type = (rand() % 6) + 1;
+		/// 제외해야 할 아이템 타입이면 아이템 타입 다시 뽑기
+		if (new_item_type != 0 &&
+			new_item_type != 4)
+		{
+			/// 제외할 타입 아니면 그대로 사용
+			break;
+		}
+	}
+
+	item_pointer->setItemType(new_item_type);
 }
 
 void GameObject::playerTouchEnemy(int index)
