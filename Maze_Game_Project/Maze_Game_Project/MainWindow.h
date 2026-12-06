@@ -44,6 +44,8 @@ private:
 	Gdiplus::SolidBrush* player_brush = nullptr; ///< 플레이어 그리기용 브러시
 	Gdiplus::SolidBrush* enemy_brush = nullptr; ///< 적 그리기용 브러시
 	Gdiplus::SolidBrush* item_brush = nullptr; ///< 아이템 그리기용 브러시
+	Gdiplus::SolidBrush* break_block_brush = nullptr; ///< 부술 블럭 표시용 그리기용 브러시
+
 
 protected:
 	/**

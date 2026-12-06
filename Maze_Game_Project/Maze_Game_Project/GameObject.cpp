@@ -245,8 +245,8 @@ int GameObject::canMovePlayer(float move_x, float move_y)
 
 void GameObject::movePlayer(float delta_time)
 {
-	float x = player->getLogicalPositionX();
-	float y = player->getLogicalPositionY();
+	float x = player->getLogicalPositionX(); ///< 이동 전 위치 x
+	float y = player->getLogicalPositionY(); ///< 이동 전 위치 y
 	float speed = player->getSpeed();
 	NeighborBlockType standing_block_neighbor = maze_block[player->getStandingBlockX() * MAZE_SIZE + player->getStandingBlockY()].getNeighborType();
 
@@ -257,6 +257,8 @@ void GameObject::movePlayer(float delta_time)
 	/// 뚫려 있는 방향인데 현재 위치가 블럭의 중앙이 아닐 경우에는 블럭 중앙으로 이동
 	if (GetAsyncKeyState(VK_LEFT) & 0x8000)
 	{
+		/// 보고 있는 방향 갱신
+		player->setLookingDirection(LEFT);
 		if (standing_block_neighbor.left == BLOCK_TYPE_EMPTY &&
 			y != (player->getStandingBlockY() + 0.5f))
 		{
@@ -286,6 +288,8 @@ void GameObject::movePlayer(float delta_time)
 	} // LEFT
 	else if (GetAsyncKeyState(VK_RIGHT) & 0x8000)
 	{
+		/// 보고 있는 방향 갱신
+		player->setLookingDirection(RIGHT);
 		if (standing_block_neighbor.right == BLOCK_TYPE_EMPTY &&
 			y != (player->getStandingBlockY() + 0.5f))
 		{
@@ -315,6 +319,8 @@ void GameObject::movePlayer(float delta_time)
 	} // RIGHT
 	else if (GetAsyncKeyState(VK_UP) & 0x8000)
 	{
+		/// 보고 있는 방향 갱신
+		player->setLookingDirection(UP);
 		///윗쪽이 비어 있으며, 블럭 중앙에 있지 않을 경우
 		if (standing_block_neighbor.up == BLOCK_TYPE_EMPTY &&
 			x != (player->getStandingBlockX() + 0.5f))
@@ -347,6 +353,8 @@ void GameObject::movePlayer(float delta_time)
 	} // UP
 	else if (GetAsyncKeyState(VK_DOWN) & 0x8000)
 	{
+		/// 보고 있는 방향 갱신
+		player->setLookingDirection(DOWN);
 		if (standing_block_neighbor.down == BLOCK_TYPE_EMPTY &&
 			x != (player->getStandingBlockX() + 0.5f))
 		{
@@ -999,3 +1007,52 @@ void GameObject::playerRandomTeleport()
 		findDistance();
 	}
 }
+
+
+void GameObject::switchBreakBlockMode()
+{
+	/// 1과 xor 비트 연산( 1 xor 1이면 0, 0 xor 1이면 1)
+	break_block_mode ^= 1;
+}
+
+int GameObject::getBreakBlockMode()
+{
+	return break_block_mode;
+}
+
+void GameObject::breakLookingDirectionBlock()
+{
+	int skill_count = player->getSkillCountBreakBlock();
+	/// 스킬 사용 횟수가 남아 있을 경우
+	if (skill_count > 0)
+	{
+		/// 보고 있는 블록 위치 가져오기
+		POINT standing_point;
+		standing_point.x = player->getStandingBlockX();
+		standing_point.y = player->getStandingBlockY();
+
+		POINT looking_block = Direction::getPointByDirection(standing_point, player->getLookingDirection());
+
+		/// 파괴 가능한 벽인지 검사
+		if ((looking_block.x > 0 && looking_block.x < MAZE_SIZE - 1) &&
+			(looking_block.y > 0 && looking_block.y < MAZE_SIZE - 1))
+		{
+			/// 빈 칸에 사용했다면 return
+			if (maze_block[looking_block.x * MAZE_SIZE + looking_block.y].getBlockType() == BLOCK_TYPE_EMPTY)
+			{
+				return;
+			}
+
+			/// 블럭 파괴
+			maze_block[looking_block.x * MAZE_SIZE + looking_block.y].setBlockType(BLOCK_TYPE_EMPTY);
+			map.setSurroundingNeighborTypes(looking_block.x, looking_block.y, BLOCK_TYPE_EMPTY);
+
+			/// 블럭 파괴 횟수 1회 차감
+			player->setSkillCountBreakBlock(skill_count - 1);
+
+			/// 블럭 파괴 후 플레이어부터의 거리 맵 다시 그리기
+			findDistance();
+		}
+	}// if
+}
+

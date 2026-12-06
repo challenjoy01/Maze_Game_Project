@@ -72,12 +72,17 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
             break;
             case 'B':
             {
-
+                /// B키를 눌렀을 때 부수기 모드를 전환
+                game_obj.switchBreakBlockMode();
             }
             break;
             case VK_SPACE:
             {
-
+                /// 부수기 모드가 켜져 있을 때만 부수기 함수 실행
+                if (game_obj.getBreakBlockMode() == 1)
+                {
+                    game_obj.breakLookingDirectionBlock();
+                }
             }
             break;
         }
@@ -184,6 +189,7 @@ void MainWindow::drawObject(HDC bitmap_DC)
         }
         if (game_obj.dynamic_object[index]->getSection() == section)
         {
+            /// rect 시작 좌표 = 논리적 좌표 - 0.5 - 구역이 시작하는 좌표 
             /// logical position은 중심값이므로 - 0.5로 보정 해줘야 함
             x = game_obj.dynamic_object[index]->getLogicalPositionX() - 0.5f - VISIBLE_BLOCK_COLS * section_x;
             y = game_obj.dynamic_object[index]->getLogicalPositionY() - 0.5f - VISIBLE_BLOCK_ROWS * section_y;
@@ -219,8 +225,32 @@ void MainWindow::drawObject(HDC bitmap_DC)
 
             bitmap_graphics->FillEllipse(item_brush, start_x, start_y, width, height);
         }
+    }// for
+
+    /// 블록 파괴 모드일 시 파괴할 장소에 표시
+    if (game_obj.getBreakBlockMode() == 1)
+    {
+        POINT standing_point;
+        standing_point.x = game_obj.player->getStandingBlockX();
+        standing_point.y = game_obj.player->getStandingBlockY();
+
+        POINT looking_block = Direction::getPointByDirection(standing_point, game_obj.player->getLookingDirection());
+
+        /// 빈 칸이 아닐 경우에만 그리기
+        if (game_obj.maze_block[looking_block.x * MAZE_SIZE + looking_block.y].getBlockType() != BLOCK_TYPE_EMPTY)
+        {
+            /// logical position은 중심값이므로 - 0.5로 보정 해줘야 함
+            x = game_obj.maze_block[looking_block.x * MAZE_SIZE + looking_block.y].getStandingBlockX() - VISIBLE_BLOCK_COLS * section_x;
+            y = game_obj.maze_block[looking_block.x * MAZE_SIZE + looking_block.y].getStandingBlockY() - VISIBLE_BLOCK_ROWS * section_y;
+            start_x = x * (block_half_width * 2);
+            start_y = y * (block_half_width * 2);
+            width = block_half_width * 2;
+            height = block_half_width * 2;
+
+            bitmap_graphics->FillEllipse(break_block_brush, start_x, start_y, width, height);
+        }
     }
-}
+}// drawObject
 
 void MainWindow::drawBitmap(HDC bitmap_DC)
 {
@@ -236,6 +266,7 @@ void MainWindow::setUpMainWindow(HWND hWnd)
     player_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 0, 255));
     enemy_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 255, 0, 0));
     item_brush = new Gdiplus::SolidBrush(Gdiplus::Color(255, 0, 255, 0));
+    break_block_brush = new Gdiplus::SolidBrush(Gdiplus::Color(120, 255, 0, 0));
     /// 60프레임 구현을 위한 타이머
     SetTimer(hWnd, 1, 16, NULL);
 }
@@ -256,6 +287,11 @@ void MainWindow::deleteGdiplusObject()
     {
         delete item_brush;
         item_brush = nullptr;
+    }
+    if (break_block_brush != nullptr)
+    {
+        delete break_block_brush;
+        break_block_brush = nullptr;
     }
 }
 

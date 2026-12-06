@@ -180,5 +180,18 @@ public:
 	* @author challenjoy01
 	*/
 	void switchBreakBlockMode();
+	/**
+	* @brief 블럭 부수기 모드를 반환하는 함수
+	* @details 블럭 부수기 모드를 반환하는 함수
+	* @return break_block_mode 블럭 부수기 모드. 1 - 부수기 모드, 0 - 부수기 모드 아님
+	* @author challenjoy01
+	*/
+	int getBreakBlockMode();
+	/**
+	* @brief 플레이어가 보고 있는 방향의 블럭을 부수는 함수
+	* @details 플레이어가 보고 있는 방향의 블럭을 부수는 함수
+	* @author challenjoy01
+	*/
+	void breakLookingDirectionBlock();
 };
 
