@@ -161,6 +161,30 @@ void MapWindow::drawBitmap(HDC bitmap_DC)
     bitmap_graphics->Clear(Gdiplus::Color(255, 255, 255, 255));
     drawMap(bitmap_DC);
     drawObject(bitmap_DC);
+
+    /// 방문하지 않은 section에 맵 그림자 그리기
+    for (int index = 0; index < game_obj->visited_section.size(); index++)
+    {
+        /// 방문하지 않았을 경우
+        if (game_obj->visited_section[index] == 0)
+        {
+            int x = 0;
+            int y = 0;
+            if (index != 0)
+            {
+                x = index % (MAZE_SIZE / VISIBLE_BLOCK_COLS);
+                y = index / (MAZE_SIZE / VISIBLE_BLOCK_COLS);
+            }
+
+            RECT rect = {
+            (x * client_width) / (MAZE_SIZE / VISIBLE_BLOCK_COLS),
+            (y * client_height) / (MAZE_SIZE / VISIBLE_BLOCK_ROWS),
+            ((x + 1) * client_width) / (MAZE_SIZE / VISIBLE_BLOCK_COLS),
+            ((y + 1) * client_height) / (MAZE_SIZE / VISIBLE_BLOCK_ROWS)
+            };
+            FillRect(bitmap_DC, &rect, wall_brush);
+        }
+    }
 }
 
 void MapWindow::setUpMapWindow()

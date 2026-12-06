@@ -36,6 +36,7 @@ void GameObject::setGameObjects()
 	///이 객체의 맴버 변수에 초기 미로 배열, 길 배열 저장
 	maze_block = map.getMazeBlock();
 	maze_road = map.getMazeRoad();
+	/*
 	//if (map.getRoadCount() != MAZE_ROAD_COUNT)
 	//{
 	//	wchar_t buffer[128]; // 문자열을 담을 버퍼
@@ -43,6 +44,9 @@ void GameObject::setGameObjects()
 	//	wsprintf(buffer, L"%d %d", MAZE_ROAD_COUNT, map.getRoadCount());
 	//	MessageBox(NULL, buffer, L"", MB_OK);
 	//}
+	*/
+
+	/// 플레이어를 생성 및 배치
 	temp_index = findEmptyBlock();
 	player = new Player(maze_road[temp_index].x, maze_road[temp_index].y);
 	/// 부모 포인터 배열에 업캐스팅해서 저장
@@ -50,6 +54,15 @@ void GameObject::setGameObjects()
 
 	/// 화면 구역을 플레이어 구역으로 지정
 	screen_section = player->getSection();
+
+	/// 방문 구역 벡터를 구역 수에 맞춰서 생성
+	for (int count = 0; count < (MAZE_SIZE / VISIBLE_BLOCK_COLS) * (MAZE_SIZE / VISIBLE_BLOCK_ROWS); count++)
+	{
+		visited_section.push_back(0);
+	}
+
+	/// 현재 구역을 방문했다고 표시
+	visited_section[screen_section] = 1;
 
 	/// 적 객체 생성
 	for (int enemy_id = 100; enemy_id < 100 + enemy_count; enemy_id++)
@@ -428,6 +441,9 @@ void GameObject::updateData()
 		static_cast<Enemy*>(dynamic_object[index])->updateData();
 	}
 	screen_section = player->getSection();
+
+	/// 방문한 section을 방문했다고 표시
+	visited_section[screen_section] = 1;
 }
 
 

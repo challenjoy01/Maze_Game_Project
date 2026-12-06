@@ -63,13 +63,14 @@ public:
 	int enemy_count = 1; ///< 적 객체 개수
 	int item_count = 5; ///< 아이템 객체 개수
 
-	std::vector<Entity*> static_object;
-	std::vector<LivingEntity*> dynamic_object;
-
 	Player* player = nullptr;	///< 플레이어 객체
+
+	std::vector<Entity*> static_object;				///< 정적 오브젝트 배열(아이템)
+	std::vector<LivingEntity*> dynamic_object;		///< 동적 오브젝트 배열(0 - 플레이어, 1 이상 - 적 객체
 
 	DistanceMapPoint distance_map[MAZE_SIZE][MAZE_SIZE]; /// 플레이어로부터의 거리를 나타낸 맵
 
+	std::vector<int> visited_section; ///< 방문한 section을 표시할 벡터 0 - 방문 안함, 1 - 방문함
 	//-------------------------------화면 관련 변수들---------------------------------//
 	int screen_section = 0; ///< 화면에 보여질 구역 번호
 	int block_half_width = 0; ///< 화면에 보여질 블록의 한 변의 길이의 반
