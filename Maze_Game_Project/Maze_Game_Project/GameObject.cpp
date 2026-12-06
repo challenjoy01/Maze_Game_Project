@@ -36,13 +36,13 @@ void GameObject::setGameObjects()
 	///이 객체의 맴버 변수에 초기 미로 배열, 길 배열 저장
 	maze_block = map.getMazeBlock();
 	maze_road = map.getMazeRoad();
-	if (map.getRoadCount() != MAZE_ROAD_COUNT)
-	{
-		wchar_t buffer[128]; // 문자열을 담을 버퍼
+	//if (map.getRoadCount() != MAZE_ROAD_COUNT)
+	//{
+	//	wchar_t buffer[128]; // 문자열을 담을 버퍼
 
-		wsprintf(buffer, L"%d %d", MAZE_ROAD_COUNT, map.getRoadCount());
-		MessageBox(NULL, buffer, L"", MB_OK);
-	}
+	//	wsprintf(buffer, L"%d %d", MAZE_ROAD_COUNT, map.getRoadCount());
+	//	MessageBox(NULL, buffer, L"", MB_OK);
+	//}
 	temp_index = findEmptyBlock();
 	player = new Player(maze_road[temp_index].x, maze_road[temp_index].y);
 	/// 부모 포인터 배열에 업캐스팅해서 저장
@@ -51,10 +51,31 @@ void GameObject::setGameObjects()
 	/// 화면 구역을 플레이어 구역으로 지정
 	screen_section = player->getSection();
 
+	/// 적 객체 생성
 	for (int enemy_id = 100; enemy_id < 100 + enemy_count; enemy_id++)
 	{
 		temp_index = findEmptyBlock();
 		dynamic_object.push_back(new Enemy(maze_road[temp_index].x, maze_road[temp_index].y, enemy_id));
+	}
+
+	/// 아이템 객체 생성
+	for (int item_id = 200; item_id < 200 + item_count; item_id++)
+	{
+		int item_type = 1;
+		while (true)
+		{
+			item_type = (rand() % 6) + 1;
+			/// 제외해야 할 아이템 타입이면 아이템 타입 다시 뽑기
+			if (item_type != 0 &&
+				item_type != 4)
+			{
+				/// 제외할 타입 아니면 그대로 사용
+				break;
+			}
+		}
+		
+		temp_index = findEmptyBlock();
+		static_object.push_back(new GameItem(maze_road[temp_index].x, maze_road[temp_index].y, item_id, item_type));
 	}
 }
 

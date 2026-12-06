@@ -11,6 +11,7 @@
 #include "Map.h"
 #include "Player.h"
 #include "Enemy.h"
+#include "GameItem.h"
 
 /**
 * @file
@@ -60,6 +61,7 @@ public:
 
 	//------------------------------맵을 제외한 게임 오브젝트들 객체와 관련 변수들--------------------------//	
 	int enemy_count = 1; ///< 적 객체 개수
+	int item_count = 5; ///< 아이템 객체 개수
 
 	std::vector<Entity*> static_object;
 	std::vector<LivingEntity*> dynamic_object;
