@@ -31,7 +31,7 @@ private:
 
 	//------------------------------------자식 창 객체-----------------------------------------//
 	MapWindow map_window{&game_obj}; ///< 지도를 표시하는 창 객체
-	StatusWindow status_window; ///< 상태와 능력치 등 정보를 표시하는 하단 창 객체
+	StatusWindow status_window{&game_obj}; ///< 상태와 능력치 등 정보를 표시하는 하단 창 객체
 
 	int status_window_height = 0; ///< 하단 창 높이
 

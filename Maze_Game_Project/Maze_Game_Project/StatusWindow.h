@@ -1,6 +1,8 @@
 #pragma once
 #include "Resource.h"
 #include "BaseWindow.h"
+#include "GameObject.h"
+#include <cstdio>
 
 #define STATUS_WINDOW_ID 1003
 /**
@@ -21,6 +23,14 @@ class StatusWindow : public BaseWindow
 private:
 	float window_height_ratio = 0.1f; ///< 이 창의 높이 비율(부모 창의 몇 퍼센트인지 나타내는 비율 계수)
 	int window_height = 0; ///< 이 창의 높이
+
+	GameObject* game_obj = nullptr;		///< 메인 윈도우에서 선언한 게임 오브젝트 객체의 포인터
+
+	float max_hp_bar_ratio = 0.2f;		///< HP바가 최대일 때 화면의 몇 퍼센트를 차지할지
+	HPEN old_pen = nullptr;										/// HP바에 투명 테두리 적용할 때 펜 임시 저장할 용도의 HPEN
+	HBRUSH hp_brush = CreateSolidBrush(RGB(255, 0, 0));			///< 길 그리기용 브러시		
+	HBRUSH old_brush = nullptr;									///< 임시 보관 브러신
+
 protected:
 	/**
 	* @brief 이 클래스 창의 메시지 처리기
@@ -48,7 +58,7 @@ public:
 	* 4. window_id
 	* @author challenjoy01
 	*/
-	StatusWindow();
+	StatusWindow(GameObject* game_obj);
 	/**
 	* @brief 창 크기 정의 및 재조정을 맡는 함수
 	* @details 창 크기 정의 및 재조정을 맡는 함수
