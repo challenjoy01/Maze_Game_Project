@@ -110,6 +110,7 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
                     /// 60프레임 구현을 위한 타이머
                     SetTimer(hWnd, 1, 16, NULL);
                     is_stop = 0;
+                    previous_time = GetTickCount64();
                 }
             }
             break;
