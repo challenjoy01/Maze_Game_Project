@@ -66,22 +66,50 @@ LRESULT MainWindow::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         {
             case 'T':
             {
-                /// T키를 눌렀을 때 랜덤 순간이동 스킬 사용
-                game_obj.playerRandomTeleport();
+                /// 일시 정지 상태가 아닐 경우 실행
+                if (is_stop == 0)
+                {
+                    /// T키를 눌렀을 때 랜덤 순간이동 스킬 사용
+                    game_obj.playerRandomTeleport();
+                }
             }
             break;
             case 'B':
             {
-                /// B키를 눌렀을 때 부수기 모드를 전환
-                game_obj.switchBreakBlockMode();
+                /// 일시 정지 상태가 아닐 경우 실행
+                if (is_stop == 0)
+                {
+                    /// B키를 눌렀을 때 부수기 모드를 전환
+                    game_obj.switchBreakBlockMode();
+                }
             }
             break;
             case VK_SPACE:
             {
-                /// 부수기 모드가 켜져 있을 때만 부수기 함수 실행
-                if (game_obj.getBreakBlockMode() == 1)
+                /// 일시 정지 상태가 아닐 경우 실행
+                if (is_stop == 0)
                 {
-                    game_obj.breakLookingDirectionBlock();
+                    /// 부수기 모드가 켜져 있을 때만 부수기 함수 실행
+                    if (game_obj.getBreakBlockMode() == 1)
+                    {
+                        game_obj.breakLookingDirectionBlock();
+                    }
+                }
+            }
+            break;
+            case 'Q':
+            {
+                /// Q키를 눌렀을 때 일시 정지 / 다시 시작을 전환
+                if (is_stop == 0)
+                {
+                    KillTimer(hWnd, 1);
+                    is_stop = 1;
+                }
+                else
+                {
+                    /// 60프레임 구현을 위한 타이머
+                    SetTimer(hWnd, 1, 16, NULL);
+                    is_stop = 0;
                 }
             }
             break;

@@ -29,6 +29,8 @@ private:
 	ULONGLONG previous_time = 0;		///< 바로 전 타이머가 실행된 시각을 저장하는 변수
 	ULONGLONG current_time = 0;			///< 이번에 타이머가 실행된 시각을 저장하는 변수
 
+	int is_stop = 0;					///< 멈춤 상태인지 아닌지를 구분하는 플래그. 1 - 멈춤 상태, 0 - 플레이 상태
+
 	//------------------------------------자식 창 객체-----------------------------------------//
 	MapWindow map_window{&game_obj}; ///< 지도를 표시하는 창 객체
 	StatusWindow status_window{&game_obj}; ///< 상태와 능력치 등 정보를 표시하는 하단 창 객체
