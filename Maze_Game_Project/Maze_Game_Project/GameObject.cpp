@@ -480,6 +480,14 @@ void GameObject::moveEnemy(float delta_time)
 			/// 다음 객체로 넘어가기
 			continue;
 		}
+
+		/// 뒤로 가기 모드인 경우
+		if (static_cast<Enemy*>(dynamic_object[index])->move_back_count > 0)
+		{
+			moveEnemyBackward(delta_time, index);
+			static_cast<Enemy*>(dynamic_object[index])->move_back_count -= 1;
+			continue;
+		}
 		/// 플레이어가 움직인 후, 플레이어가 움직인 위치를 목표로 움직입니다.
 
 		/// 적이 현재 서 있는 블록 저장
@@ -554,10 +562,16 @@ void GameObject::moveEnemy(float delta_time)
 			}
 		} // else
 		
+
+
 		/// 실제 움직이는 부분
 		/// 현재 좌표
 		float current_logical_x = dynamic_object[index]->getLogicalPositionX();
 		float current_logical_y = dynamic_object[index]->getLogicalPositionY();
+
+		/// 움직인 뒤의 좌표
+		float next_logical_x = current_logical_x;
+		float next_logical_y = current_logical_y;
 
 		/// 움직일 길이
 		float move_length = dynamic_object[index]->getSpeed() * delta_time;
@@ -573,12 +587,12 @@ void GameObject::moveEnemy(float delta_time)
 					/// 중앙보다 오른쪽일 경우
 					if (diff_x > 0)
 					{
-						dynamic_object[index]->setLogicalPositionX(current_logical_x - std::abs(diff_x));
+						next_logical_x = current_logical_x - std::abs(diff_x);
 					}
 					/// 중앙보다 왼쪽일 경우
 					else if (diff_x < 0)
 					{
-						dynamic_object[index]->setLogicalPositionX(current_logical_x + std::abs(diff_x));
+						next_logical_x = current_logical_x + std::abs(diff_x);
 					}
 				}
 				else if (std::abs(diff_y) < move_length && diff_y != 0)
@@ -586,12 +600,12 @@ void GameObject::moveEnemy(float delta_time)
 					/// 중앙보다 아래쪽일 경우
 					if (diff_y > 0)
 					{
-						dynamic_object[index]->setLogicalPositionY(current_logical_y - std::abs(diff_y));
+						next_logical_y = current_logical_y - std::abs(diff_y);
 					}
 					/// 중앙보다 위쪽일 경우
 					else if (diff_y < 0)
 					{
-						dynamic_object[index]->setLogicalPositionY(current_logical_y + std::abs(diff_y));
+						next_logical_y = current_logical_y + std::abs(diff_y);
 					}
 				}
 				else
@@ -599,49 +613,290 @@ void GameObject::moveEnemy(float delta_time)
 					/// 움직일 거리보다 중앙까지의 거리가 가깝지 않을 경우 중앙으로 move_length 만큼 움직이기
 					if (diff_x > 0)
 					{
-						dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+						next_logical_x = current_logical_x - move_length;
 					}
 					else if(diff_x < 0)
 					{
-						dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+						next_logical_x = current_logical_x + move_length;
 					}
 
 					if (diff_y > 0)
 					{
-						dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+						next_logical_y = current_logical_y - move_length;
 					}
 					else if (diff_y < 0)
 					{
-						dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+						next_logical_y = current_logical_y + move_length;
 					}
 				}
 			}
 			break;
 			case UP:
 			{
-				dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+				next_logical_y = current_logical_y - move_length;
 			}
 			break;
 			case RIGHT:
 			{
-				dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+				next_logical_x = current_logical_x + move_length;
 			}
 			break;
 			case DOWN:
 			{
-				dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+				next_logical_y = current_logical_y + move_length;
 			}
 			break;
 			case LEFT:
 			{
-				dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+				next_logical_x = current_logical_x - move_length;
 			}
 			break;
-		}
+		}// switch
 		
+		/// 적 객체끼리 충돌이 있는지 검사
+		Gdiplus::RectF enemy_rectF = { next_logical_x - 0.5f, next_logical_y - 0.5f, 1, 1 }; ///< 현재 객체의 이동 완료 후 예상 RectF
+		bool is_touched = false;
+		int touched_index = 0; /// 접촉 발생한 객체 인덱스
+		for (int touch_check_index = 1; touch_check_index < dynamic_object.size(); touch_check_index++)
+		{
+			if (index == touch_check_index || dynamic_object[touch_check_index]->getIsAlive() == 0)
+			{
+				continue;
+			}
+			float check_enemy_logical_x = dynamic_object[touch_check_index]->getLogicalPositionX();
+			float check_enemy_logical_y = dynamic_object[touch_check_index]->getLogicalPositionY();
+
+			Gdiplus::RectF check_enemy_rectF = { check_enemy_logical_x - 0.5f, check_enemy_logical_y - 0.5f, 1, 1 };
+			/// 충돌 있으면
+			if (enemy_rectF.IntersectsWith(check_enemy_rectF))
+			{
+				touched_index = touch_check_index;
+				is_touched = true;
+			}
+		}
+
+		if (is_touched == false)
+		{
+			/// 바뀐 좌표 적용
+			dynamic_object[index]->setLogicalPositionX(next_logical_x);
+			dynamic_object[index]->setLogicalPositionY(next_logical_y);
+		}
+		else
+		{
+			/// 겹쳤을 때
+			POINT index_enemy_point;
+			index_enemy_point.x = dynamic_object[index]->getStandingBlockX();
+			index_enemy_point.y = dynamic_object[index]->getStandingBlockY();
+			POINT touched_index_enemy_point;
+			touched_index_enemy_point.x = dynamic_object[touched_index]->getStandingBlockX();
+			touched_index_enemy_point.y = dynamic_object[touched_index]->getStandingBlockY();
+			/// index의 거리가 더 멀때
+			if (distance_map[index_enemy_point.x][index_enemy_point.y].distance > distance_map[touched_index_enemy_point.x][touched_index_enemy_point.y].distance)
+			{
+				if (static_cast<Enemy*>(dynamic_object[index])->move_back_count == 0)
+				{
+					static_cast<Enemy*>(dynamic_object[index])->move_back_count = 60;
+					moveEnemyBackward(delta_time, index);
+					static_cast<Enemy*>(dynamic_object[index])->move_back_count -= 1;
+				}
+			}
+			else
+			{
+				if (static_cast<Enemy*>(dynamic_object[touched_index])->move_back_count == 0)
+				{
+					/// 충돌했는데 저쪽이 더 멀면 쟤가 멀어집니다.
+					static_cast<Enemy*>(dynamic_object[touched_index])->move_back_count = 60;
+					moveEnemyBackward(delta_time, touched_index);
+					static_cast<Enemy*>(dynamic_object[touched_index])->move_back_count -= 1;
+
+					/// 내꺼엔 바뀐 좌표 적용
+					dynamic_object[index]->setLogicalPositionX(next_logical_x);
+					dynamic_object[index]->setLogicalPositionY(next_logical_y);
+				}
+			}
+		}// else
 	}// for
 }// moveEnemy
 
+
+void GameObject::moveEnemyBackward(float delta_time, int index)
+{
+	/// 플레이어의 움직임이 끝났고, GameObject updateData가 실행되지 않은 상황을 가정한 조건문입니다.
+	/// 정확히는 플레이어는 움직였지만 player의 standing_block는 갱신되지 않은 상태입니다.
+	/// standing_block에 변화가 생겼을 경우 true
+	if (player->getStandingBlockX() != (int)player->getLogicalPositionX() ||
+		player->getStandingBlockY() != (int)player->getLogicalPositionY())
+	{
+		/// 거리 맵 재구성
+		findDistance();
+	}
+
+	/// 죽은 객체일 경우
+	if (dynamic_object[index]->getIsAlive() == 0)
+	{
+		/// 다음 객체로 넘어가기
+		return;
+	}
+	/// 플레이어가 움직인 후, 플레이어가 움직인 위치의 반대를 목표로 움직입니다.
+
+	/// 적이 현재 서 있는 블록 저장
+	POINT enemy_standing;
+	enemy_standing.x = (int)dynamic_object[index]->getLogicalPositionX();
+	enemy_standing.y = (int)dynamic_object[index]->getLogicalPositionY();
+
+	/// 움직일 방향
+	int move_direction = CENTER;
+
+	/// 플레이어와의 거리
+	int standing_distance_count = distance_map[enemy_standing.x][enemy_standing.y].distance;
+
+	/// 적이 서 있는 블록에서 어느 쪽으로 치우쳐져 있는지 판단
+	float diff_x = dynamic_object[index]->getLogicalPositionX() - (enemy_standing.x + 0.5f);
+	float diff_y = dynamic_object[index]->getLogicalPositionY() - (enemy_standing.y + 0.5f);
+	int direction_by_center = CENTER;
+	if (diff_x > 0)
+	{
+		direction_by_center = RIGHT;
+	}
+	else if (diff_x < 0)
+	{
+		direction_by_center = LEFT;
+	}
+
+	if (diff_y > 0)
+	{
+		direction_by_center = DOWN;
+	}
+	else if (diff_y < 0)
+	{
+		direction_by_center = UP;
+	}
+
+
+	/// 정확히 중앙에 있을 때
+	if (direction_by_center == CENTER)
+	{
+		/// 각 방향을 순회하며 플레이어와 가까운 방향을 탐색
+		for (int direction = 0; direction < 4; direction++)
+		{
+			/// 지금 기준 direction 방향의 좌표 가져오기
+			POINT direction_point = Direction::getPointByDirection(enemy_standing, direction);
+
+			/// 가져온 좌표 방향이 더 가깝고, 비어 있는 길이 맞을 경우
+			if (standing_distance_count < distance_map[direction_point.x][direction_point.y].distance &&
+				distance_map[direction_point.x][direction_point.y].distance >= 0)
+			{
+				move_direction = direction;
+				break;
+			} // if
+		}
+	} // if
+	else
+	{
+		/// 블럭이 중앙이 아니라 치우쳐진 상태일 때
+
+		/// 치우쳐진 방향의 블럭 좌표 가져오기
+		POINT direction_point = Direction::getPointByDirection(enemy_standing, direction_by_center);
+
+		/// 만약 적이 다음 블럭으로 향하는 중이였다면(치우쳐진 방향 그대로 가면 되는 상황일 때)
+		if (standing_distance_count < distance_map[direction_point.x][direction_point.y].distance &&
+			distance_map[direction_point.x][direction_point.y].distance >= 0)
+		{
+			move_direction = direction_by_center;
+		} // if
+		else
+		{
+			/// 일단 중앙을 거쳐 가야 하는 상황일 때
+			move_direction = CENTER;
+		}
+	} // else
+
+	/// 실제 움직이는 부분
+	/// 현재 좌표
+	float current_logical_x = dynamic_object[index]->getLogicalPositionX();
+	float current_logical_y = dynamic_object[index]->getLogicalPositionY();
+
+	/// 움직일 길이
+	float move_length = dynamic_object[index]->getSpeed() * delta_time;
+
+	/// 움직여야 할 방향에 따라 다르게 움직임
+	switch (move_direction)
+	{
+	case CENTER:
+	{
+		/// 움직일 거리보다 중앙까지의 거리가 가깝고, 중앙까지의 거리가 0이 아닐 때
+		if (std::abs(diff_x) < move_length && diff_x != 0)
+		{
+			/// 중앙보다 오른쪽일 경우
+			if (diff_x > 0)
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x - std::abs(diff_x));
+			}
+			/// 중앙보다 왼쪽일 경우
+			else if (diff_x < 0)
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x + std::abs(diff_x));
+			}
+		}
+		else if (std::abs(diff_y) < move_length && diff_y != 0)
+		{
+			/// 중앙보다 아래쪽일 경우
+			if (diff_y > 0)
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y - std::abs(diff_y));
+			}
+			/// 중앙보다 위쪽일 경우
+			else if (diff_y < 0)
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y + std::abs(diff_y));
+			}
+		}
+		else
+		{
+			/// 움직일 거리보다 중앙까지의 거리가 가깝지 않을 경우 중앙으로 move_length 만큼 움직이기
+			if (diff_x > 0)
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+			}
+			else if (diff_x < 0)
+			{
+				dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+			}
+
+			if (diff_y > 0)
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+			}
+			else if (diff_y < 0)
+			{
+				dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+			}
+		}
+	}
+	break;
+	case UP:
+	{
+		dynamic_object[index]->setLogicalPositionY(current_logical_y - move_length);
+	}
+	break;
+	case RIGHT:
+	{
+		dynamic_object[index]->setLogicalPositionX(current_logical_x + move_length);
+	}
+	break;
+	case DOWN:
+	{
+		dynamic_object[index]->setLogicalPositionY(current_logical_y + move_length);
+	}
+	break;
+	case LEFT:
+	{
+		dynamic_object[index]->setLogicalPositionX(current_logical_x - move_length);
+	}
+	break;
+	}
+
+}
 
 void GameObject::findDistance()
 {

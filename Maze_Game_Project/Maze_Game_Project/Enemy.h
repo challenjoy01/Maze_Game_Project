@@ -20,6 +20,8 @@ private:
 	//wchar_t enemy_name[30];		///< 적 이름
 protected:
 public:
+	int move_back_count = 0; /// 뒤로 움직여야 할 때 사용하는 카운트. 0보다 많을 경우 카운트를 차감하면서 뒤로 움직인다.
+
 	/**
 	* @brief 객체 초기 세팅을 맡는 생성자
 	* @details 맴버 변수 초기화를 맡습니다.

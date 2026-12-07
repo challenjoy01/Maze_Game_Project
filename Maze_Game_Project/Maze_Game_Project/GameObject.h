@@ -60,7 +60,7 @@ public:
 	BlockPosition* maze_road = nullptr; ///< 맵 초기 길 위치를 저장한 배열
 
 	//------------------------------맵을 제외한 게임 오브젝트들 객체와 관련 변수들--------------------------//	
-	int enemy_count = 1; ///< 적 객체 개수
+	int enemy_count = 3; ///< 적 객체 개수
 	int item_count = 5; ///< 아이템 객체 개수
 
 	Player* player = nullptr;	///< 플레이어 객체
@@ -129,6 +129,14 @@ public:
 	* @author challenjoy01
 	*/
 	void moveEnemy(float delta_time);
+	/**
+	* @brief 적이 뒤쪽으로 움직일 때 사용하는 함수
+	* @details 적이 뒤쪽으로 움직일 때 사용하는 함수
+	* @param[in] delta_time 저번 프레임으로부터의 경과 시간(단위 : 초)
+	* @param[in] index 뒤로 움직여야 할 객체의 인덱스
+	* @author challenjoy01
+	*/
+	void moveEnemyBackward(float delta_time, int index);
 	/**
 	* @brief 프레임마다 데이터를 업데이트하는 함수.
 	* @details 프레임마다 데이터를 업데이트하는 함수.
