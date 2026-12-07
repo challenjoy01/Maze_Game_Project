@@ -119,6 +119,10 @@ void MapWindow::drawObject(HDC bitmap_DC)
     int y = 0;
     for (int index = 0; index < game_obj->dynamic_object.size(); index++)
     {
+        if (game_obj->dynamic_object[index]->getIsAlive() == 0)
+        {
+            continue;
+        }
         x = game_obj->dynamic_object[index]->getStandingBlockX();
         y = game_obj->dynamic_object[index]->getStandingBlockY();
         // 그릴 때 RECT 구조체만 넘겨서 바로 채움
